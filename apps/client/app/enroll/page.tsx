@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { IrisForm } from '@/components/iris-form'
 import { buttonVariants } from '@/components/ui/button'
-import { TanikApiError, api } from '@/lib/api'
+import { IrisEnrollResult, TanikApiError, api } from '@/lib/api'
 import { useCaptureStore } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -46,11 +46,18 @@ export default function EnrollPage() {
   const inFlight = store.isInFlight()
   const canSubmit = store.canSubmit() && displayName.trim().length <= 64
 
+  // Narrow the store's union-typed result to the iris variant — this page
+  // only ever calls enrollIris, so the runtime shape always matches.
+  const successResult =
+    store.state === 'SUCCESS' && store.enrollResult?.modality === 'iris'
+      ? (store.enrollResult as IrisEnrollResult)
+      : null
+
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-6 py-12">
       <header className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Enroll</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Enroll iris</h1>
           <p className="text-sm text-muted-foreground">
             Capture or upload one iris image and create a new subject.
           </p>
@@ -60,8 +67,8 @@ export default function EnrollPage() {
         </Link>
       </header>
 
-      {store.state === 'SUCCESS' && store.enrollResult ? (
-        <SuccessPanel result={store.enrollResult} onAnother={() => store.reset()} />
+      {successResult ? (
+        <SuccessPanel result={successResult} onAnother={() => store.reset()} />
       ) : (
         <>
           <section className="grid gap-3 sm:grid-cols-2">
