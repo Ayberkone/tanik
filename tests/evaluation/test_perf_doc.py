@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from metrics import summarize
+import perf_doc
 from perf_doc import BEGIN, END, load_summaries, render, replace_block, separation, write_doc
 from run_evaluation import main, parse_args
 
@@ -208,3 +209,16 @@ def test_every_adapter_declares_access():
     from adapters import ADAPTERS
     assert {k for k, a in ADAPTERS.items() if a.access == "public"} == {"mmu", "worldcoin", "fvc"}
     assert all(a.access in ("public", "gated") for a in ADAPTERS.values())
+
+
+def test_interval_bounds_round_outward():
+    # 3/96 = 3.125 %: an upper bound must not print as 3.12 % (looks tighter than computed)
+    assert perf_doc._pct(3 / 96, "upper") == "3.13 %"
+    assert perf_doc._pct(0.14247, "upper") == "14.25 %"
+    assert perf_doc._pct(0.088649, "lower") == "8.86 %"
+    assert perf_doc._pct(0.00104166, "upper") == "0.105 %"
+    # exact values are not pushed a step by float noise
+    assert perf_doc._pct(0.125, "upper") == "12.50 %"
+    assert perf_doc._pct(0.125, "lower") == "12.50 %"
+    # point estimates keep ordinary rounding
+    assert perf_doc._pct(0.125) == "12.50 %"

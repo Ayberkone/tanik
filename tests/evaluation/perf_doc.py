@@ -14,6 +14,7 @@ were seen), and says in plain words that small-N results are preliminary.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
 
@@ -66,11 +67,25 @@ def _subjects(s: Dict[str, object]) -> str:
     return _n(n)
 
 
-def _pct(rate: float) -> str:
+def _pct(rate: float, bound: str = "") -> str:
+    """Percent with 3 significant-ish decimals.
+
+    ``bound="upper"`` rounds up and ``bound="lower"`` rounds down, so a printed
+    interval never looks tighter than the computed one (3.125 % as an upper
+    bound prints as 3.13 %, not 3.12 %).
+    """
     if rate == 0:
         return "0 %"
     p = rate * 100
-    return f"{p:.3f} %" if p < 1 else f"{p:.2f} %"
+    places = 3 if p < 1 else 2
+    if bound:
+        scale = 10 ** places
+        # tiny epsilon so binary noise (e.g. 3.1250000001) is not pushed a whole step
+        if bound == "upper":
+            p = math.ceil(p * scale - 1e-9) / scale
+        else:
+            p = math.floor(p * scale + 1e-9) / scale
+    return f"{p:.{places}f} %"
 
 
 def _score(x: float) -> str:
@@ -79,10 +94,10 @@ def _score(x: float) -> str:
 
 def _rate_cell(r: Dict[str, object]) -> str:
     cell = f"{_n(r['errors'])} / {_n(r['trials'])} = {_pct(r['rate'])}"
-    ci = f"95 % CI {_pct(r['ci_low'])} – {_pct(r['ci_high'])}"
+    ci = f"95 % CI {_pct(r['ci_low'], 'lower')} – {_pct(r['ci_high'], 'upper')}"
     # Rule of 3 (3/n) approximates the 95 % upper bound only for n >= ~30.
     if r["errors"] == 0 and r.get("rule_of_three_upper") is not None and r["trials"] >= 30:
-        ci += f"; rule of 3: ≤ {_pct(r['rule_of_three_upper'])}"
+        ci += f"; rule of 3: ≤ {_pct(r['rule_of_three_upper'], 'upper')}"
     return f"{cell} ({ci})"
 
 
@@ -132,8 +147,8 @@ def _small_n_note(s: Dict[str, object]) -> str:
                 f"not replace that section. {_n(c['identities'])} identities and "
                 f"{_n(m['genuine_pairs'])} genuine pairs:")
     return (
-        f"{head} on this set the 95 % upper bound is {_pct(frr['ci_high'])} for FRR "
-        f"and {_pct(far['ci_high'])} for FAR. The pairs are all-vs-all, so each image appears in many "
+        f"{head} on this set the 95 % upper bound is {_pct(frr['ci_high'], 'upper')} for FRR "
+        f"and {_pct(far['ci_high'], 'upper')} for FAR. The pairs are all-vs-all, so each image appears in many "
         "pairs and the pairs are not independent trials; the intervals (which assume independence) are "
         "therefore optimistic."
         + _unlabelled_note(s)
@@ -202,7 +217,7 @@ def threshold_sanity(s: Dict[str, object]) -> List[str]:
     if n_imp >= 30:  # 3/n approximates the 95 % upper bound only for n >= ~30
         out.append(
             f"- With {_n(n_imp)} impostor pairs the smallest false-accept rate this set can resolve is "
-            f"roughly {_pct(3 / n_imp)} (rule of 3). A default chosen for a lower false-match rate than "
+            f"roughly {_pct(3 / n_imp, 'upper')} (rule of 3). A default chosen for a lower false-match rate than "
             "that cannot be confirmed or refuted here."
         )
     why = (f"{_n(s['counts']['identities'])} identities is far too few to move a threshold"
