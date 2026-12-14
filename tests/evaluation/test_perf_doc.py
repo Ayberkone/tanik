@@ -171,3 +171,40 @@ def test_docs_do_not_call_generated_performance_doc_a_skeleton():
             if "performance.md" in low and ("skeleton" in low or "every cell is `tbd`" in low):
                 stale.append(f"{md.relative_to(repo)}:{n}")
     assert not stale, f"stale performance.md description: {stale}"
+
+
+def test_gated_set_is_not_called_public():
+    """R4: a PolyU/CASIA run must not be published under 'public, no signed agreement'."""
+    gated = _summary("polyu", "iris", [0.1, 0.2, 0.28], [0.41, 0.45, 0.5], higher=False, threshold=0.37)
+    out = render([gated, OVERLAP_FP], commit="abc1234")
+    polyu_section = out.split("### Iris")[1].split("### Fingerprint")[0]
+    assert "small public set" not in polyu_section
+    assert "gated set, used under its licence" in polyu_section
+    assert "not the held-out" in polyu_section
+    assert "far too few to move" not in polyu_section
+    assert "not a held-out calibration split" in polyu_section
+    assert "(small public sets)" not in out
+    assert "public with no signed agreement — FVC" in out
+    assert "gated, used under their licences — PolyU" not in out  # label falls back to the key
+    assert "gated, used under their licences — polyu" in out
+    # the public FVC set keeps its own public label
+    assert "Preliminary — small public set." in out.split("### Fingerprint")[1]
+
+
+def test_unknown_dataset_access_is_not_guessed():
+    other = _summary("someset", "iris", [0.1, 0.2], [0.41, 0.5], higher=False, threshold=0.37)
+    out = render([other], commit="abc1234")
+    assert "small public set" not in out
+    assert "access terms are not recorded" in out
+
+
+def test_all_public_keeps_public_heading():
+    out = render([SEPARATED_IRIS, OVERLAP_FP], commit="abc1234")
+    assert "## Preliminary measured results (small public sets)" in out
+    assert "gated set, used under" not in out
+
+
+def test_every_adapter_declares_access():
+    from adapters import ADAPTERS
+    assert {k for k, a in ADAPTERS.items() if a.access == "public"} == {"mmu", "worldcoin", "fvc"}
+    assert all(a.access in ("public", "gated") for a in ADAPTERS.values())

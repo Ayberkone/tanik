@@ -179,12 +179,18 @@ class Adapter:
     # False when filenames carry no person id (FVC: finger ids only, and the
     # sets do not say which fingers share a person) -> subjects "not labelled".
     labels_persons: bool = True
+    # "public": downloadable with no form, login or signed licence (the only
+    # sets the generated doc may call "public with no signed agreement").
+    # "gated": licence/registration required. Defaults to gated so a new
+    # adapter is never described as public by accident.
+    access: str = "gated"
 
 
 ADAPTERS: Dict[str, Adapter] = {
-    "mmu": Adapter("mmu", "iris", mmu_rule, (".bmp",)),
-    "worldcoin": Adapter("worldcoin", "iris", worldcoin_rule, (".png",)),
-    "fvc": Adapter("fvc", "fingerprint", fvc_rule, (".tif", ".tiff", ".bmp", ".png"), labels_persons=False),
+    "mmu": Adapter("mmu", "iris", mmu_rule, (".bmp",), access="public"),
+    "worldcoin": Adapter("worldcoin", "iris", worldcoin_rule, (".png",), access="public"),
+    "fvc": Adapter("fvc", "fingerprint", fvc_rule, (".tif", ".tiff", ".bmp", ".png"), labels_persons=False,
+                   access="public"),
     "polyu": Adapter("polyu", "iris", polyu_rule, (".bmp", ".jpg", ".jpeg", ".png", ".tif", ".tiff")),
     "casia": Adapter("casia", "iris", casia_rule, (".jpg", ".jpeg", ".bmp")),
 }
