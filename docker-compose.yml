@@ -15,7 +15,9 @@ services:
       TANIK_DB_URL: sqlite:////data/tanik.db
       # The client container reaches the backend via the internal hostname `inference`.
       # External browser origin is also allowed during local dev.
-      TANIK_CORS_ALLOW_ORIGINS: http://localhost:3000
+      # Both spellings of the host origin: browsers treat localhost and
+      # 127.0.0.1 as different origins, so a user opening either must work.
+      TANIK_CORS_ALLOW_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       TANIK_LOG_LEVEL: INFO
       TANIK_IRIS_MATCH_THRESHOLD: "0.37"
       TANIK_MAX_UPLOAD_BYTES: "10485760"

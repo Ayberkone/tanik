@@ -21,6 +21,23 @@ curl http://localhost:8000/api/v1/health
 open http://localhost:8000/docs
 ```
 
+## Offline match CLI (no server, no DB)
+
+Compares two image files with the same engines, validation and thresholds as
+the API (image A as if enrolled, image B as if presented at verify). Images stay
+in memory; nothing is enrolled or written.
+
+```bash
+# from apps/inference/
+python -m tanik_inference.cli match --modality iris A.png B.png
+python -m tanik_inference.cli match --modality fingerprint A.png B.png --json   # needs Java 17 + JPype1
+```
+
+Exit code: `0` match, `1` no match, `2` error. `--threshold` overrides the
+configured one for a single run; `--eye-side` applies to iris. Installed as a
+package (`pip install -e apps/inference`), the same command is `tanik match ...`.
+Thresholds are the configured defaults below, not values calibrated on TANIK's own data.
+
 ## Configuration
 
 Environment variables (all optional, prefixed `TANIK_`):

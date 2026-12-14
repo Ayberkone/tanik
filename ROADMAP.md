@@ -201,15 +201,14 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 
 ## Current status
 
-**Phase:** 3 — first endpoint (`#41`) shipped, backend CI green, **deployed publicly**. Remaining Phase 3 work (`#42`, `#43`) is dataset-gated. Phase 2 closed and CI-verified green; **Phase 1 deploy now LIVE**, DoD walkthrough (`#33`) in flight via local-first dev.
+**Phase:** 3 — first endpoint (`#41`) shipped, backend CI green. Public deployment is offline (Render backend suspended; see below); local `make demo` is the supported path. Remaining Phase 3 work (`#42`, `#43`) is dataset-gated. Phase 2 closed and CI-verified green; **Phase 1 deploy now LIVE**, DoD walkthrough (`#33`) in flight via local-first dev.
 
 **Last commit:** `b037d6c` docs(blog,pitch): same stale claims as threat-model — endpoint count + Phase 1 deploy state
 **Branch:** `main`, 9 commits ahead of `origin/main` (the prior handoff plus an eight-pass code/doc consistency audit run while the user was away — see commits `10a76ea`, `d2f6849`, `3d32aa2`, `2f14288`, `bec8404`, `2eae194`, `cf28520`, `b037d6c`; all docs-only, all safe to push). Backend CI green on `cc48ace` (latest commit touching backend code).
 
-**Live deployment:**
-- Client (Vercel): <https://tanik.vercel.app>
-- Inference (Render): <https://tanik.onrender.com> · health: <https://tanik.onrender.com/api/v1/health>
-- Free-tier trade-offs known and documented (Render 15-min sleep, ephemeral SQLite, Vercel framework-preset gotcha).
+**Hosted deployment — offline (checked 2026-12-14):** the Render backend (`tanik.onrender.com`) returns 503 "suspended by its owner", so the hosted client (`tanik.vercel.app`, still up) cannot enrol or verify. The README no longer links them as live. The supported way to try TANIK is local: `make samples && make demo` (Docker), or the offline CLI `python -m tanik_inference.cli match` (no server, no DB). Reviving or replacing hosting is an owner decision (paid hosting), not tracked as Phase 3 work.
+
+**First-minute work (branch `nightlane/tanik-first-minute`, 2026-12-14):** offline match CLI (`82e3fae`), `scripts/fetch-samples.sh` + tests (`06f768e`), `make demo` / `scripts/demo.sh` (`209ee87`; cold build + health ~136 s in one run), README first screen rewritten for status honesty.
 
 **Documentation surface (current):** index at [`docs/README.md`](docs/README.md). Nineteen documents in `docs/` plus five outreach drafts in `docs/outreach/`, organised by purpose (start-here / Phase 3 / Phase 4 prep / Phase 5 prep / outreach).
 
@@ -228,7 +227,7 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 - ✅ Phase 2 DoD verification (`#10`) — backend workflow green on `ba85e81` (21 iris/storage/validator tests + the full fingerprint suite running against Temurin 17 + JPype1 1.7.0 + the vendored SourceAFIS JAR + MINEX fixtures); client workflow green on `d686fa2` (15 Playwright tests, 5 of them new). The first push (`d686fa2`) failed backend with no public-readable detail; the follow-up commit added pytest→`::error::` annotation surfacing for next time and dropped a JPype `convertStrings=False` flag that was the proximate cause.
 
 **Phase 1 status:**
-- ✅ Deploy to a public URL (`#32`) — Vercel (client) + Render (backend), live at the URLs above. Deployed 2026-04-26.
+- ✅ Deploy to a public URL (`#32`) — Vercel (client) + Render (backend), deployed 2026-04-26; backend since suspended (see "Hosted deployment" above).
 - ⏳ Phase 1 DoD verification (`#33`) — pivot to **local-first dev** as of end of session. User started the iris flow and hit two real bugs (camera resets on keystroke; 25 s timeout on cold-start) — both fixed in `7034aac`. User has the local-dev terminals queued up; walkthrough resumes from there.
 
 **Open user-action items (SIDE) — all in flight, no blockers from Claude:**

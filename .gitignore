@@ -15,6 +15,9 @@ apps/inference/tests/fixtures/_cache/
 .autobuild.log
 .stop-build
 
+# sample images fetched by scripts/fetch-samples.sh
+samples/
+
 # evaluation results (scores, cached templates = personal data)
 tests/evaluation/results/
 

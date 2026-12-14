@@ -4,13 +4,32 @@
 >
 > An open-source, multi-modal biometric authentication kiosk. Iris + fingerprint, fused into a single identity decision, with honest metrics and a clear threat model.
 
-**Status:** Phases 1 + 2 implementation shipped (iris + fingerprint enrollment + verification end-to-end). Phase 3 in progress — unified `/api/v1/verify` shipped with placeholder calibration; measured FAR/FRR pending dataset acquisition. Liveness arrives in Phase 4. See `ROADMAP.md` for phase definitions of done; see `CHANGELOG.md` for history.
+**Status (2026-12):** Phases 1 and 2 are built: iris and fingerprint enrolment and verification work end-to-end. Phase 3 is in progress. The unified `/api/v1/verify` fusion endpoint exists, but its weights are a **placeholder calibration** (the API reports `calibration_status: "placeholder"`). **No measured FAR/FRR numbers exist yet.** They are waiting on an evaluation dataset; see [`docs/performance.md`](docs/performance.md). There is no liveness / presentation-attack detection yet (Phase 4). Phase definitions are in [`ROADMAP.md`](ROADMAP.md) and history is in [`CHANGELOG.md`](CHANGELOG.md).
 
-**Live demo:**
-- Client (Next.js, Vercel): <https://tanik.vercel.app>
-- Inference API (FastAPI, Render): <https://tanik.onrender.com> · health probe: <https://tanik.onrender.com/api/v1/health>
+**Hosted demo: offline.** The public backend on Render (tanik.onrender.com) is suspended and offline, so the hosted client can't enrol or verify. Run it locally instead (below).
 
-> Render's free tier sleeps the service after 15 minutes of inactivity; the first request after sleep takes ~30s to wake up. Subsequent requests are fast. SQLite storage on Render's free tier is ephemeral — enrolments reset on every redeploy.
+## Try it locally
+
+```bash
+git clone https://github.com/Ayberkone/tanik && cd tanik
+make samples   # public iris + fingerprint sample images -> ./samples (gitignored)
+make demo      # docker compose up --build, waits for /api/v1/health, prints URLs + a curl example
+# ... open http://localhost:3000, or paste the printed curl enroll/verify example
+make down      # stop it
+```
+
+Needs Docker, curl and python3. The first `make demo` builds both images, which took about 2–3 minutes on one cold-cache run. Later runs start in seconds. With the samples, enrolling `samples/iris/subject1_a.png` and verifying `subject1_b.png` matches; a different subject does not.
+
+No Docker? If you have a Python 3.10 env with the backend installed (`apps/inference/README.md`), the offline CLI runs the same engines on two files with no server and no database:
+
+```bash
+python -m tanik_inference.cli match --modality iris samples/iris/subject1_a.png samples/iris/subject1_b.png   # MATCH
+python -m tanik_inference.cli match --modality iris samples/iris/subject1_a.png samples/iris/subject2_a.png   # NO MATCH
+python -m tanik_inference.cli match --modality fingerprint samples/fingerprint/a001_right_index.png samples/fingerprint/a002_right_index.png   # needs Java 17; NO MATCH
+```
+
+The public fingerprint samples (NIST MINEX III) have only one impression per finger. So the fingerprint demo can only show a correct *non*-match; a same-finger pair needs a dataset this repo doesn't have yet.
+
 **License:** MIT · **Stack:** Next.js 16 · FastAPI · Python 3.10 · OpenJDK 17 (for the SourceAFIS bridge)
 
 ---
@@ -25,7 +44,7 @@ It is not a startup, not a SaaS, and not trying to be a commercial product. It i
 
 - Not a face-recognition system. The two modalities here are iris and fingerprint, deliberately.
 - Not a drop-in production deployment. It is a reference system; productionizing it requires certified hardware, a proper HSM-backed key store, and the operational posture that comes with actually holding identity data.
-- Not a claim of novel research. Everything here stands on the shoulders of Worldcoin's `open-iris` pipeline and (upcoming) SourceAFIS.
+- Not a claim of novel research. Everything here stands on the shoulders of Worldcoin's `open-iris` pipeline and SourceAFIS.
 
 ## The intended pipeline
 
@@ -33,7 +52,7 @@ It is not a startup, not a SaaS, and not trying to be a commercial product. It i
 Capture → Quality gate → Liveness gate → Feature extraction → Matching → Fusion → Decision
 ```
 
-Each stage has a single responsibility and can reject the request before passing to the next. Today, **Capture → Feature extraction → Matching → Decision is implemented for both modalities independently** (iris and fingerprint each via their own `/api/v1/{modality}/{enroll,verify}` endpoints; iris and fingerprint are not yet fused). Quality gate, liveness gate, and fusion arrive in Phases 3 and 4. Each phase's definition of done is in `ROADMAP.md`.
+Each stage has a single responsibility and can reject the request before passing to the next. Today, **Capture → Feature extraction → Matching → Decision is implemented for both modalities independently** (iris and fingerprint each via their own `/api/v1/{modality}/{enroll,verify}` endpoints). Fusion exists as the unified `/api/v1/verify` endpoint, with placeholder weights until measured calibration lands. Quality gate and liveness gate arrive in Phases 3 and 4. Each phase's definition of done is in `ROADMAP.md`.
 
 ## Components — current state
 
@@ -78,11 +97,11 @@ The fusion weights (iris vs fingerprint) will not be pulled from the air. They w
 
 Currently in use: **MMU Iris Database** (Phase 0 spike notebook), Worldcoin's public iris demo set (downloaded as backend test fixtures), and **NIST MINEX III** validation imagery (Phase 2 fingerprint test fixtures, U.S. public domain). Source, license, and access notes for every dataset are in `docs/datasets.md`. No proprietary or private biometric data is included in the repo, ever — `notebooks/data/` and the test fixture cache are gitignored. The **PolyU Cross-Spectral Iris Database** (Hong Kong PolyU, web-form access, NIR + visible paired) is the primary Phase 3 iris evaluation dataset — application sent 2026-04-26, but stalled (no reply in ~3 months). Two fallbacks have been worked in parallel: the **ND-IRIS-0405** honest-ask to Notre Dame CVRL was **refused (2026-07-17)** — no path for unaffiliated authors — and **CASIA-Iris-V4** is now the active NIR fallback (outreach sent to the CBSR maintainer after the registration portal returned HTTP 503). An FVC-style fingerprint set with multiple impressions per finger is the parallel Phase 3 dependency on the fingerprint side.
 
-## Quickstart
+## Quickstart (manual)
+
+`make demo` above wraps this. To run compose yourself:
 
 ```bash
-git clone https://github.com/Ayberkone/tanik && cd tanik
-
 # Bring up the full stack (first build downloads ~600 MB of deps + the ONNX iris model)
 docker compose up --build
 
