@@ -120,7 +120,7 @@ export default async function Home() {
             href={flow.href}
             className={cn(
               buttonVariants({ variant: flow.variant }),
-              'h-auto items-start justify-start py-4',
+              'h-auto items-start justify-start whitespace-normal py-4 text-left',
             )}
           >
             <span className="flex flex-col items-start gap-1">

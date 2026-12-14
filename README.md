@@ -18,6 +18,10 @@ make demo      # docker compose up --build, waits for /api/v1/health, prints URL
 make down      # stop it
 ```
 
+![Verify iris: same eye as the enrolled sample, Hamming distance 0.1425 under the 0.37 threshold, match](docs/img/iris-verify-match.png)
+
+*Real run on the sample images: enrol `subject1_a.png`, verify `subject1_b.png`. More screenshots in [`docs/img/`](docs/img/).*
+
 Needs Docker, curl and python3. The first `make demo` builds both images, which took about 2–3 minutes on one cold-cache run. Later runs start in seconds. With the samples, enrolling `samples/iris/subject1_a.png` and verifying `subject1_b.png` matches; a different subject does not.
 
 No Docker? If you have a Python 3.10 env with the backend installed (`apps/inference/README.md`), the offline CLI runs the same engines on two files with no server and no database:

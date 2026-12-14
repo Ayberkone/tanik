@@ -49,6 +49,13 @@ Nothing yet since `v0.1.0`.
   - The inference Dockerfile fetches the deps in its builder stage (a checksum mismatch fails the build) and copies them world-readable into the runtime image. CI runs the same fetch before the tests.
   - Checked over HTTP against the compose image: fingerprint enrol 201; verify with the same finger 200 `matched: true`; verify with a different finger 200 `matched: false`.
 
+### Fixed — client first impression (2026-12-15)
+
+- The UI rendered in the browser's serif fallback: `globals.css` defined `--font-sans: var(--font-sans)` (a self-reference, so invalid). It now points at the Geist variable `--font-geist-sans`.
+- Browser tab title was the scaffold's "Create Next App"; now names TANIK.
+- Home-page cards inherited the button's `whitespace-nowrap`, so their descriptions overflowed once the real font loaded. They wrap now.
+- README screenshots in `docs/img/`, captured from the real local stack by `scripts/readme-screenshots.mjs`.
+
 ### Added — Phase 1 deploy (shipped 2026-04-26)
 
 - **Public deployment**: Vercel (client) + Render (backend) ([a1c0b0c](https://github.com/Ayberkone/tanik/commit/a1c0b0c), [fa34f8b](https://github.com/Ayberkone/tanik/commit/fa34f8b), task #32). Live at <https://tanik.vercel.app> and <https://tanik.onrender.com>. Free-tier trade-offs known and documented (Render 15-minute sleep, ephemeral SQLite on the free instance).
