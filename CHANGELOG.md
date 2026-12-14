@@ -49,6 +49,10 @@ Nothing yet since `v0.1.0`.
   - The inference Dockerfile fetches the deps in its builder stage (a checksum mismatch fails the build) and copies them world-readable into the runtime image. CI runs the same fetch before the tests.
   - Checked over HTTP against the compose image: fingerprint enrol 201; verify with the same finger 200 `matched: true`; verify with a different finger 200 `matched: false`.
 
+### Changed — public tree cleanup before launch (2026-12-15)
+
+- The employer briefing and the talk deck moved out of the public tree (into a gitignored `docs/private/`); the docs index, README tree and architecture tree no longer list them. Docs that addressed one specific company now address biometrics engineers in general.
+
 ### Fixed — client first impression (2026-12-15)
 
 - The UI rendered in the browser's serif fallback: `globals.css` defined `--font-sans: var(--font-sans)` (a self-reference, so invalid). It now points at the Geist variable `--font-geist-sans`.
@@ -73,7 +77,7 @@ Nothing yet since `v0.1.0`.
   - Configurable knobs via env (`TANIK_FUSION_*`, `TANIK_IRIS_HD_*`, `TANIK_FINGERPRINT_SCORE_CEIL`).
   - In-band `calibration_status: "placeholder"` honesty signal until task #43 ships measured weights.
 - **`docs/fusion.md`** — methodology, the choice between min-max / z-score / piecewise-linear, the renormalisation scheme over present modalities, the placeholder caveat, and references (Ross & Jain 2003 score-level fusion taxonomy).
-- **`docs/architecture.md`** — top-to-bottom system walkthrough; doubles as [employer]-presentation material.
+- **`docs/architecture.md`** — top-to-bottom system walkthrough; doubles as presentation material for biometrics engineers.
 - **`docs/nd-iris-0405-access.md`** — step-by-step license-execution checklist for the Phase 3 iris dataset (task #11).
 - **`CHANGELOG.md`** (this file) — backfilled from git history.
 - 18 new unit tests in `tests/test_fusion.py` (anchor points, monotonicity, clamping, fusion identities) + 9 integration tests in `tests/test_unified_verify.py` (iris-only, fingerprint-only, both, impostor pair, half-supplied request, cross-modality `subject_id` 404, calibration-status surfacing). Backend: 39 + 22 tests pass on CI.
@@ -94,8 +98,8 @@ Nothing yet since `v0.1.0`.
 ### Added — Phase 5 prep
 
 - **`docs/blog-post-draft.md`** — full-length tech-blog draft reshaping `docs/architecture.md` for a non-academic biometric-engineer audience. Conversational tone, code snippets, "the interesting twist" framing on the calibration_status placeholder signal. Three suggested titles; "what I'd love feedback on" section ending with three concrete questions for biometric-industry readers. Publishable when the author is ready (with or without measured numbers).
-- **`docs/[employer]-pitch-deck.md`** — Marp-compatible 20-slide deck for a 15-20 minute technical talk to biometric-industry engineers. Renders to PDF/HTML/PPTX via `npx @marp-team/marp-cli`. Speaker notes embedded in HTML comments. Closes the user's "I want presentation material for [employer]" request alongside the long-form `architecture.md` and the article-form `blog-post-draft.md`.
-- **`docs/glossary.md`** — biometrics vocabulary reference (modalities, iris-specific terms, fingerprint-specific terms, performance metrics, architecture concepts, standards bodies, privacy regulation, TANIK-specific honesty discipline). Doubles as [employer]-conversation anchor.
+- **Talk deck** — Marp-compatible 20-slide deck for a 15-20 minute technical talk to biometric-industry engineers, alongside the long-form `architecture.md` and the article-form `blog-post-draft.md`. (Moved out of the public tree before v0.1.0; see the 0.1.0 "Changed" note.)
+- **`docs/glossary.md`** — biometrics vocabulary reference (modalities, iris-specific terms, fingerprint-specific terms, performance metrics, architecture concepts, standards bodies, privacy regulation, TANIK-specific honesty discipline). Doubles as a conversation anchor with industry engineers.
 - **`docs/comparison.md`** — honest positioning of TANIK against (a) commercial vendors (Suprema, IDEMIA, NEC), (b) other open-source iris (CVRL OpenSourceIrisRecognition / TripletIris + ArcIris), (c) other open-source fingerprint (NIST NBIS, OpenBR, MCC research code), (d) face-recognition-only systems (and why TANIK doesn't compete there). Sets up the post-Phase-3 comparative study against TripletIris + ArcIris as the project's most valuable single publishable artefact.
 
 ### Added — Owner-side checklist
@@ -134,7 +138,7 @@ New plan (later superseded by PolyU discovery — see entry above):
 ### Notes
 
 - `#42` (threshold-slider UI) and `#43` (FAR/FRR/ROC harness) remain blocked on dataset acquisition (`#11`). Until then, `calibration_status` in unified-verify responses stays `"placeholder"`.
-- Phase 4 prep docs are written ahead of Phase 4 implementation deliberately, to give [employer]-presentation material immediately and to lock the framework in. They are explicitly marked as drafts/skeletons; the implementation pass in Phase 4 will revise them against the chosen PAD model and admin surface.
+- Phase 4 prep docs are written ahead of Phase 4 implementation deliberately, to give presentation material immediately and to lock the framework in. They are explicitly marked as drafts/skeletons; the implementation pass in Phase 4 will revise them against the chosen PAD model and admin surface.
 
 ---
 
@@ -196,4 +200,4 @@ New plan (later superseded by PolyU discovery — see entry above):
 ## Engineering tooling (separate from the application changelog)
 
 - **`/handoff` + `/load` slash commands** ([a565e5f](https://github.com/Ayberkone/tanik/commit/a565e5f), [dfd7098](https://github.com/Ayberkone/tanik/commit/dfd7098), [336b04a](https://github.com/Ayberkone/tanik/commit/336b04a)) — clean session boundaries for Claude Code; renamed from `/resume` after collision with the built-in command. Lives in `.claude/skills/`.
-- **Engineering tooling ported from [client]** ([b4429ef](https://github.com/Ayberkone/tanik/commit/b4429ef)) — agents, skills, hooks, commands.
+- **Engineering tooling ported from the author's other projects** ([b4429ef](https://github.com/Ayberkone/tanik/commit/b4429ef)) — agents, skills, hooks, commands.

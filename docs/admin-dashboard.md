@@ -151,7 +151,7 @@ In dev mode (`TANIK_ADMIN_DEV_TOKEN` set), `/admin/login` shows a single "Sign i
 
 Admin dashboards drift toward over-density (every metric, every filter, every dropdown). The kiosk surface is the opposite: minimum density, maximum focus. The admin surface should be *readable* density — closer to Linear or Vercel's dashboard than to a Bloomberg terminal.
 
-Concretely: every page should pass the *"can a [employer] engineer look at this for 30 seconds and understand the deployment's state?"* test.
+Concretely: every page should pass the *"can a biometrics engineer look at this for 30 seconds and understand the deployment's state?"* test.
 
 ### No vanity metrics
 

@@ -170,4 +170,4 @@ Things this document does not yet have a confident answer for:
 - The exact admin authn story — OIDC against a deploying-organisation IdP is the obvious choice, but the reference shouldn't bake in a specific provider.
 - The right framing for the ISO/IEC 24745 template-protection layer — cancellable biometrics changes the matcher contract, which has knock-on effects through `BiometricEngine`.
 
-These are flagged so that a [employer] engineer reading this document can immediately ask the right questions rather than assume the gaps don't exist.
+These are flagged so that a biometrics engineer reading this document can immediately ask the right questions rather than assume the gaps don't exist.

@@ -5,7 +5,7 @@ How TANIK relates to commercial biometric systems and to other open-source iris 
 > This document exists for three audiences:
 > - **An operator evaluating biometric options.** "Should we use TANIK or buy a commercial system?"
 > - **An academic reader positioning TANIK in the literature.** "Where does this fit?"
-> - **The [employer]-style biometrics-industry engineer.** "What is this versus what we already build?"
+> - **The biometrics-industry engineer.** "What is this versus what we already build?"
 
 ---
 
@@ -37,7 +37,7 @@ The right comparison is not "TANIK vs Suprema BioStation" — it is "TANIK vs th
 
 **Where vendors win:** every accuracy and operational metric. Decades of tuning, certified hardware, certified compliance posture, and operational maturity that no weekend project can match.
 
-**The honest pitch:** TANIK is not a Suprema replacement. It is what you build to *understand* what Suprema is doing well enough to evaluate them. A [employer] engineer using TANIK to calibrate their expectations of an open-source / standards-based equivalent is exactly the use case.
+**The honest pitch:** TANIK is not a Suprema replacement. It is what you build to *understand* what Suprema is doing well enough to evaluate them. A vendor-side engineer using TANIK to calibrate their expectations of an open-source / standards-based equivalent is exactly the use case.
 
 ### Worldcoin's deployment
 

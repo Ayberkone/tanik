@@ -134,7 +134,7 @@ This is a discipline document as much as a planning document. The failure mode f
 - A technical blog post walking through the architecture and the fusion methodology, with the measured numbers from `docs/performance.md`.
 - Posted to dev.to, Hacker News, Turkish tech LinkedIn groups, relevant subreddits.
 - Repo pinned on GitHub profile, linked from LinkedIn and CV.
-- Targeted outreach: a short, peer-to-peer message to an engineer at [employer] asking for technical feedback. Not before this phase is complete. Not to recruiters, not to HR, not as a job pitch.
+- Targeted outreach: short, peer-to-peer messages to engineers at biometrics vendors asking for technical feedback. Not before this phase is complete. Not to recruiters, not to HR, not as a job pitch.
 
 **Definition of done:**
 - Landing page live.
@@ -240,7 +240,7 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 
 **Session ending 2026-04-27 (long session, ~30 commits):**
 - Phase 3 `#41` shipped (`cc48ace`) and CI-verified green.
-- Documentation explosion: 16 docs in `docs/` now organised via `docs/README.md` index, plus `OWNER-ACTIONS.md` at repo root + backfilled `CHANGELOG.md`. Includes the full [employer]-presentation kit (architecture, blog draft, Marp pitch deck, glossary, comparison).
+- Documentation explosion: 16 docs in `docs/` now organised via `docs/README.md` index, plus `OWNER-ACTIONS.md` at repo root + backfilled `CHANGELOG.md`. Includes the full presentation kit (architecture, blog draft, talk deck, glossary, comparison).
 - **Iris dataset plan revised twice**: original ND-IRIS-0405 plan hit the institutional-signature wall (solo dev cannot sign as institutional licensee); pivoted to CASIA, then to **PolyU Cross-Spectral** when the user found the IEEE Biometrics Council resources page. PolyU is strictly better fit (web-form application, NIR + visible paired, 12,540 images / 209 subjects). Application sent.
 - **Deployed publicly**: tanik.vercel.app + tanik.onrender.com. Caught and fixed a Vercel 404 (Next.js standalone output incompatible with serverless routing — gated on `BUILD_STANDALONE` env var, Docker keeps it on, Vercel leaves it off) and a Render Dockerfile-path misconfiguration. Health endpoint extended with `fingerprint_engine` + `calibration_status` (`beb08be`); home page surfaces the placeholder calibration signal in-band (`6c6e2db`).
 - **Two real DoD-walkthrough bugs found and fixed**: camera resetting on every keystroke (callback-identity churn through `useEffect` deps — fixed via ref pattern in `WebcamCapture` and `IrisForm`); fetch timeouts surfacing as cryptic AbortError (per-operation timeouts: 15 s health, 60 s pipeline, with cold-start-aware error messages). Commit `7034aac`.
@@ -248,7 +248,7 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 **Catch-up + Phase 4/5 prep documentation shipped this session** (commits `350ad52` → `9f00ea0`, plus `cc48ace` for the actual #41 code):
 
 *Catch-up + #41 (commits `cc48ace`, `9f2c6b4`, `350ad52`)*
-- `docs/architecture.md` — top-to-bottom system walkthrough; doubles as [employer]-presentation material. Sections 1+2+3+8 are the 5-minute version.
+- `docs/architecture.md` — top-to-bottom system walkthrough; doubles as presentation material for biometrics engineers. Sections 1+2+3+8 are the 5-minute version.
 - `docs/fusion.md` — Phase 3 fusion methodology + the placeholder caveat.
 - `docs/nd-iris-0405-access.md` — actionable step-by-step license-execution checklist for `#11`.
 - `CHANGELOG.md` — backfilled from git history in Keep-a-Changelog format.

@@ -29,7 +29,7 @@ For the project as a whole, start with the root [`README.md`](../README.md), the
 
 ## Phase 4 prep (working drafts / skeletons)
 
-These are written ahead of Phase 4 implementation deliberately — to lock the framework, give [employer]-presentation material immediately, and let the eventual implementation slot into a known shape.
+These are written ahead of Phase 4 implementation deliberately — to lock the framework, give presentation material immediately, and let the eventual implementation slot into a known shape.
 
 | Doc | What it's for |
 |---|---|
@@ -44,7 +44,6 @@ These are written ahead of Phase 4 implementation deliberately — to lock the f
 | Doc | What it's for |
 |---|---|
 | [`blog-post-draft.md`](blog-post-draft.md) | Full-length tech-blog draft for an outward-facing publish (dev.to / personal blog / Medium / Hashnode). Three suggested titles; conversational tone |
-| [`[employer]-pitch-deck.md`]([employer]-pitch-deck.md) | **Marp-compatible** 20-slide deck for a 15-20 minute talk. Render to PDF/HTML/PPTX with `npx @marp-team/marp-cli docs/[employer]-pitch-deck.md -o tanik-pitch.pdf` |
 | [`comparison.md`](comparison.md) | Honest positioning of TANIK vs commercial vendors (Suprema, IDEMIA, NEC), other open-source iris (CVRL OpenSourceIrisRecognition / TripletIris + ArcIris), other open-source fingerprint, and face-recognition systems |
 
 ## Outreach
@@ -65,7 +64,7 @@ Some docs that *will* exist are deliberately not here yet:
 
 - **`docs/figures/`** — ROC curves and other generated images. Arrives when `tests/evaluation/` (`#43`) generates them.
 - **`docs/operator-handbook.md`** — runbook for "you've inherited a TANIK deployment, here's what to do day-to-day." Premature without the Phase 4 admin surface; would be half-written caveats.
-- **`docs/faq.md`** — anticipated FAQ. Would mostly duplicate the `[employer]-pitch-deck.md` speaker notes; defer until the project has actually surfaced repeated questions from real readers.
+- **`docs/faq.md`** — anticipated FAQ. Would mostly duplicate the talk deck's speaker notes; defer until the project has actually surfaced repeated questions from real readers.
 - **`docs/figures/architecture-diagram.svg`** — proper architecture diagram (today's is ASCII art in `architecture.md`). Defer to Phase 5 polish.
 
 Phase-gate discipline applies here too — don't write docs ahead of the actual content the doc would describe.

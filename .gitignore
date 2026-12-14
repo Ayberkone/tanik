@@ -23,3 +23,6 @@ tests/evaluation/results/
 
 # SourceAFIS runtime-dependency jars (fetched + SHA-1-checked, never committed)
 apps/inference/tanik_inference/vendor/deps/
+
+# private notes
+docs/private/

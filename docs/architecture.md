@@ -1,6 +1,6 @@
 # TANIK — architecture & system walkthrough
 
-A top-to-bottom explanation of what each piece of TANIK does, why it's built that way, and where the code lives. Written so it doubles as **[employer]-presentation material** — read it as if you were going to walk a biometrics engineer through the system on a whiteboard.
+A top-to-bottom explanation of what each piece of TANIK does, why it's built that way, and where the code lives. Written so it doubles as **presentation material** — read it as if you were going to walk a biometrics engineer through the system on a whiteboard.
 
 If you only have five minutes, read sections 1, 2, 3, and 8.
 
@@ -12,7 +12,7 @@ TANIK is a working multi-modal biometric kiosk: a user presents an iris and a fi
 
 It is the kind of system that runs at airport e-gates, government ID counters, and high-security facility entrances. It is built with two open-source matchers (Worldcoin's `open-iris` for iris, SourceAFIS for fingerprint), a modality-agnostic API layer, and a strict capture state machine in the client. It avoids the most common failure modes of demo biometrics: it does not invent FAR/FRR numbers, it does not overclaim its liveness defences, and it never persists raw biometric images.
 
-**Goal:** be a serious reference implementation that an engineer at [employer] (or any other biometrics vendor) can read in an afternoon and not find embarrassing. Not a startup, not a SaaS, not a research paper.
+**Goal:** be a serious reference implementation that an engineer at a biometrics vendor can read in an afternoon and not find embarrassing. Not a startup, not a SaaS, not a research paper.
 
 ## 2. Why iris + fingerprint, deliberately
 
@@ -201,7 +201,7 @@ This is the single most important convention in TANIK, encoded in `CLAUDE.md`:
 - **Accurate privacy claims.** Templates are personal data under KVKK/GDPR. "Zero-knowledge" is the wrong phrase because templates *are* stored — the system uses precise language about template-vs-image storage instead.
 - **Proper attribution.** Every borrowed methodology (open-iris, SourceAFIS, score normalisation, fusion weighting) is cited in module docstrings and in the README.
 
-The pitch this enables: a [employer] engineer reading this repo cannot find a place where the project is dishonest about its capabilities. Every claim has a verification path. That is what differentiates a serious reference implementation from a demo.
+The pitch this enables: a biometrics engineer reading this repo cannot find a place where the project is dishonest about its capabilities. Every claim has a verification path. That is what differentiates a serious reference implementation from a demo.
 
 ## 10. Threat model (current state, honestly)
 
@@ -231,13 +231,13 @@ The full document arrives as `docs/threat-model.md` in Phase 4. Until then, do n
 | **2 — Fingerprint modality** | ✅ | SourceAFIS via JPype; `BiometricEngine` interface; client UI; backend CI green |
 | **3 — Fusion, thresholds, honest metrics** | ⏳ in progress | `#41` shipped (this session); `#42` + `#43` blocked on dataset acquisition (`#11`) |
 | **4 — Liveness + admin** | ⏳ | Out of scope until Phase 3 closes |
-| **5 — Polish + release** | ⏳ | Landing page, blog post, outreach to [employer] |
+| **5 — Polish + release** | ⏳ | Landing page, blog post, outreach to biometrics engineers |
 
 The phase-gate discipline — *"phases ship before the next one starts"* — is a direct response to the project's biggest historical failure mode: scope creep killing momentum before anything ships. New ideas go in `BACKLOG.md`, not silently into the active phase.
 
 ## 12. How this would scale to real production
 
-This section is what a [employer] engineer would want at the end of the walkthrough — *"OK, but is this anywhere near a real deployment?"*
+This section is what a biometrics engineer would want at the end of the walkthrough — *"OK, but is this anywhere near a real deployment?"*
 
 Honest answer: TANIK is a reference, not a deployment. To productionize it you would need:
 
@@ -329,7 +329,6 @@ docs/
 ├── admin-dashboard.md               Phase 4 prep — operator UI skeleton
 ├── comparison.md                    TANIK vs commercial vendors + other open-source
 ├── blog-post-draft.md               Phase 5 prep — tech-blog draft
-├── [employer]-pitch-deck.md            Phase 5 prep — Marp-renderable slide deck
 └── outreach/                        email drafts to dataset providers
 
 OWNER-ACTIONS.md                     things only the human owner can do
