@@ -265,7 +265,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "--jar-dir",
         type=Path,
         default=None,
-        help="fingerprint only: folder with SourceAFIS's dependency jars (see sourceafis_deps.py); "
+        help="fingerprint only: folder with SourceAFIS's dependency jars (python -m tanik_inference.vendor.sourceafis_deps fetch DIR); "
         "the JVM is started with them because the vendored jar is not self-contained",
     )
     p.add_argument(

@@ -17,3 +17,6 @@ apps/inference/tests/fixtures/_cache/
 
 # evaluation results (scores, cached templates = personal data)
 tests/evaluation/results/
+
+# SourceAFIS runtime-dependency jars (fetched + SHA-1-checked, never committed)
+apps/inference/tanik_inference/vendor/deps/

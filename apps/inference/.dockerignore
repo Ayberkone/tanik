@@ -9,3 +9,6 @@ venv/
 *.db-journal
 tests/fixtures/_cache/
 .DS_Store
+
+# fetched SourceAFIS dependency jars: the image fetches its own, SHA-checked
+tanik_inference/vendor/deps/
