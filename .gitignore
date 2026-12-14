@@ -14,3 +14,6 @@ apps/inference/tests/fixtures/_cache/
 # autobuild runtime artifacts
 .autobuild.log
 .stop-build
+
+# sample images fetched by scripts/fetch-samples.sh
+samples/
