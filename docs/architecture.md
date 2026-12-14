@@ -275,7 +275,9 @@ apps/inference/                      ← FastAPI service
 │   │   ├── fingerprint.py           /api/v1/fingerprint/{enroll,verify}
 │   │   └── verify.py                /api/v1/verify (unified, fused) ★ Phase 3
 │   └── vendor/
-│       └── sourceafis-3.18.1.jar    ← Java JAR shipped in the wheel
+│       ├── sourceafis-3.18.1.jar    ← Java JAR shipped in the wheel
+│       ├── sourceafis_deps.py       pinned dependency jars (SHA-1) + fetch
+│       └── deps/                    fetched dependency jars (gitignored)
 └── tests/
     ├── conftest.py                  fixtures (iris from S3, fingerprint from MINEX)
     ├── test_health.py

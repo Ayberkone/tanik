@@ -180,7 +180,7 @@ sequenceDiagram
     C->>S: serverProcessing() — UPLOADING → PROCESSING
     B->>B: validate_image_bytes (magic-byte check)
     B->>F: run_in_threadpool(encode)
-    F->>J: ensure_jvm() — first call only<br/>startJVM(classpath=[sourceafis-3.18.1.jar])
+    F->>J: ensure_jvm() — first call only<br/>startJVM(classpath=[sourceafis-3.18.1.jar + 13 SHA-1-checked dep jars])
     J-->>F: JVM ready
     F->>J: FingerprintImage(bytes) → FingerprintTemplate
     J-->>F: native CBOR template_bytes
