@@ -8,6 +8,14 @@ The first tagged release will land at the end of Phase 5.
 
 ## [Unreleased]
 
+### Fixed — fingerprint endpoints in Docker (2026-12-15)
+
+- **SourceAFIS now starts with its runtime dependencies.** The vendored `sourceafis-3.18.1.jar` is the plain Maven artifact, not a fat jar, and `_ensure_jvm` put only it on the classpath, so every `/api/v1/fingerprint/*` call (and the fingerprint half of fusion) returned 500 with `NoClassDefFoundError: com.fasterxml.jackson.core.JsonFactory` in the Docker image. Local tests skip the JVM suite, so nothing caught it. Now:
+  - `tanik_inference/vendor/sourceafis_deps.py` is the single pinned list (13 jars, SHA-1 each) with a bounded `fetch` (60 s timeout, 30 MB cap, written only after the checksum matches). The evaluation harness imports it instead of keeping its own copy.
+  - `fingerprint_engine.jvm_classpath` builds the classpath from the SourceAFIS jar plus the deps in `TANIK_SOURCEAFIS_DEPS_DIR` (default `vendor/deps/`). A missing or corrupt jar raises an error naming it, before the JVM starts.
+  - The inference Dockerfile fetches the deps in its builder stage (a checksum mismatch fails the build) and copies them world-readable into the runtime image. CI runs the same fetch before the tests.
+  - Checked over HTTP against the compose image: fingerprint enrol 201; verify with the same finger 200 `matched: true`; verify with a different finger 200 `matched: false`.
+
 ### Added — Phase 1 deploy (shipped 2026-04-26)
 
 - **Public deployment**: Vercel (client) + Render (backend) ([a1c0b0c](https://github.com/Ayberkone/tanik/commit/a1c0b0c), [fa34f8b](https://github.com/Ayberkone/tanik/commit/fa34f8b), task #32). Live at <https://tanik.vercel.app> and <https://tanik.onrender.com>. Free-tier trade-offs known and documented (Render 15-minute sleep, ephemeral SQLite on the free instance).

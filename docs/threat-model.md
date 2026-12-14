@@ -73,12 +73,13 @@ SQLAlchemy 2 with parameterised queries — no string concatenation into SQL; SQ
 
 ### JNI / JVM bridge (`apps/inference/tanik_inference/fingerprint_engine.py`)
 
-Fingerprint matching crosses into the JVM via JPype. The JVM is started once per process with a single classpath entry — the vendored `sourceafis-3.18.1.jar`. Risk: any memory-safety issue in SourceAFIS or in JPype could be reachable from a crafted fingerprint image. Mitigation today: rely on upstream SourceAFIS quality and the fact that fingerprint images are decoded on the Java side, not via OpenCV.
+Fingerprint matching crosses into the JVM via JPype. The JVM is started once per process with a fixed classpath: the vendored `sourceafis-3.18.1.jar` plus its 13 pinned runtime-dependency jars (Jackson, fastutil, …, listed in `vendor/sourceafis_deps.py`). Each dependency jar is SHA-1-checked against its pin before the JVM starts; a missing or mismatched jar stops the start. Risk: any memory-safety issue in SourceAFIS or in JPype could be reachable from a crafted fingerprint image. Mitigation today: rely on upstream SourceAFIS quality and the fact that fingerprint images are decoded on the Java side, not via OpenCV.
 
 ### Static dependencies
 
 - **`worldcoin/open-iris`** — pulls `opencv-python` (we swap to `opencv-python-headless` in Docker), TensorFlow Lite, and ONNX runtime. Each is a real dependency surface; Phase 5 will add Dependabot or equivalent.
 - **`SourceAFIS` JAR** — vendored, version-pinned. Replacing the JAR is a deliberate operation; it does not auto-update.
+- **SourceAFIS runtime-dependency jars** (13, incl. Jackson 2.15.3) — not committed; fetched from Maven Central at Docker build time (or by the dev fetch helper) and each checked against a pinned SHA-1, so a tampered or substituted artifact fails the build. Pinned versions do not auto-update either, which also means upstream security fixes (e.g. in Jackson) arrive only when the list is bumped by hand.
 
 ## 5. Attacks, current mitigations, gaps
 

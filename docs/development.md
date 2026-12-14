@@ -56,10 +56,11 @@ All optional, prefixed `TANIK_`:
 | `TANIK_IRIS_MATCH_THRESHOLD` | `0.37` | Hamming distance below which iris verify returns `matched: true` |
 | `TANIK_FINGERPRINT_MATCH_THRESHOLD` | `40.0` | SourceAFIS similarity at or above which fingerprint verify returns `matched: true` (FMR=0.01% per upstream) |
 | `TANIK_MAX_UPLOAD_BYTES` | `10485760` | reject uploads larger than this with 413 |
+| `TANIK_SOURCEAFIS_DEPS_DIR` | `tanik_inference/vendor/deps` | folder with SourceAFIS's pinned runtime-dependency jars (fill it with `python -m tanik_inference.vendor.sourceafis_deps fetch`); the fingerprint engine refuses to start the JVM, naming the missing jars, if any is absent or fails its SHA-1 |
 
 #### Phase 3 fusion (unified `/api/v1/verify`)
 
-These knobs control score normalisation and weighted-sum fusion. **All defaults are placeholders** — they're chosen so the unified endpoint runs end-to-end, not tuned. See `docs/fusion.md` for the methodology and `docs/performance.md` (skeleton) for where calibrated values will land.
+These knobs control score normalisation and weighted-sum fusion. **All defaults are placeholders** — they're chosen so the unified endpoint runs end-to-end, not tuned. See `docs/fusion.md` for the methodology and `docs/performance.md` (preliminary results from small public sets; calibrated values land there once a proper calibration set is available) for the measured numbers.
 
 | var | default | meaning |
 |---|---|---|
@@ -74,9 +75,15 @@ Anchoring rule: each per-modality match threshold (`TANIK_IRIS_MATCH_THRESHOLD`,
 
 ### Java runtime (Phase 2 onwards)
 
-Phase 2 added SourceAFIS for fingerprint matching, called from Python via JPype. The vendored JAR (`apps/inference/tanik_inference/vendor/sourceafis-3.18.1.jar`) is loaded into an in-process JVM the first time any fingerprint endpoint or test runs.
+Phase 2 added SourceAFIS for fingerprint matching, called from Python via JPype. The vendored JAR (`apps/inference/tanik_inference/vendor/sourceafis-3.18.1.jar`) plus its 13 pinned runtime-dependency jars are loaded into an in-process JVM the first time any fingerprint endpoint or test runs. The dependency jars are not committed: they are fetched from Maven Central and SHA-1-checked against the list in `apps/inference/tanik_inference/vendor/sourceafis_deps.py`:
 
-- **Docker / CI**: handled — `default-jre-headless` is installed in the inference image and OpenJDK 17 (Temurin) in CI.
+```bash
+PYTHONPATH=apps/inference .venv/bin/python -m tanik_inference.vendor.sourceafis_deps fetch   # → tanik_inference/vendor/deps/ (gitignored)
+```
+
+Without them the engine refuses to start the JVM and names the missing jars (set `TANIK_SOURCEAFIS_DEPS_DIR` to use another folder).
+
+- **Docker / CI**: handled. The inference image installs `default-jre-headless` and fetches the dependency jars in its builder stage (a checksum mismatch fails the build); CI installs OpenJDK 17 (Temurin) and runs the same fetch before the tests. Fingerprint enrol + verify over HTTP against the compose image was checked on 2026-12-15.
 - **Native, Linux/x86_64**: install any OpenJDK ≥ 11 (`apt-get install default-jre-headless`); JPype1 wheels are prebuilt for manylinux.
 - **Native, macOS Intel**: install OpenJDK ≥ 11 (`brew install openjdk@17` and follow the symlink hint Homebrew prints); JPype1 ships an x86_64 wheel.
 - **Native, macOS Apple Silicon**: JPype1 1.7.0 ships **no arm64 macOS wheel** — `pip install jpype1` will try to build from source. You either need Xcode Command Line Tools + a JDK + Apache Ant available at install time, or skip native fingerprint dev and use Docker (`docker compose up inference`) for any work that touches `fingerprint_engine`. The backend test suite skips fingerprint tests cleanly when JPype isn't importable, so the rest of the suite still runs natively.
@@ -84,10 +91,10 @@ Phase 2 added SourceAFIS for fingerprint matching, called from Python via JPype.
 ### Backend tests
 
 ```bash
-.venv/bin/pytest apps/inference/tests        # 61 tests (39 always-on + 22 SourceAFIS/JVM-gated)
+.venv/bin/pytest apps/inference/tests        # 78 tests (56 always-on + 22 SourceAFIS/JVM-gated)
 ```
 
-The test suite uses an in-memory SQLite (`StaticPool`) and downloads Worldcoin public iris fixtures + NIST MINEX III fingerprint fixtures into a gitignored cache on first run. The 22 fingerprint tests skip cleanly when JPype/JVM isn't importable — Apple Silicon dev without the JDK toolchain hits this case. CI runs against Temurin 17 + JPype1 1.7.0 + the vendored SourceAFIS JAR so all 61 execute. CI workflow at `.github/workflows/backend.yml`.
+The test suite uses an in-memory SQLite (`StaticPool`) and downloads Worldcoin public iris fixtures + NIST MINEX III fingerprint fixtures into a gitignored cache on first run. The 22 fingerprint tests skip cleanly when JPype/JVM isn't importable — Apple Silicon dev without the JDK toolchain hits this case. CI runs against Temurin 17 + JPype1 1.7.0 + the vendored SourceAFIS JAR and its fetched dependency jars, so the JVM-gated tests execute there too. CI workflow at `.github/workflows/backend.yml`.
 
 ## Native — client
 

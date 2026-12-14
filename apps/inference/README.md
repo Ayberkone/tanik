@@ -49,6 +49,18 @@ Environment variables (all optional, prefixed `TANIK_`):
 | `TANIK_DB_URL` | `sqlite:///./tanik.db` | SQLAlchemy URL; SQLite for v1 |
 | `TANIK_IRIS_MATCH_THRESHOLD` | `0.37` | Hamming distance below which iris verify returns `matched: true` |
 | `TANIK_MAX_UPLOAD_BYTES` | `10485760` | reject uploads larger than this with 413 |
+| `TANIK_SOURCEAFIS_DEPS_DIR` | `tanik_inference/vendor/deps` | folder with SourceAFIS's pinned runtime-dependency jars (fill it with `python -m tanik_inference.vendor.sourceafis_deps fetch`); the fingerprint engine refuses to start the JVM, naming the missing jars, if any is absent or fails its SHA-1 |
+
+## Fingerprint engine (SourceAFIS)
+
+Fingerprint matching uses [SourceAFIS](https://sourceafis.machinezoo.com/) 3.18.1 through JPype, in an in-process JVM started on the first fingerprint request (Java 11+ required). Only the plain Maven `tanik_inference/vendor/sourceafis-3.18.1.jar` is committed; its 13 runtime dependencies (Jackson, fastutil, commons-io, …) are pinned with SHA-1s in `tanik_inference/vendor/sourceafis_deps.py` and fetched from Maven Central, never committed:
+
+```bash
+# native dev: fill tanik_inference/vendor/deps/ (gitignored); each jar is SHA-1-checked
+PYTHONPATH=apps/inference .venv/bin/python -m tanik_inference.vendor.sourceafis_deps fetch
+```
+
+The Docker image runs the same fetch in its builder stage (a checksum mismatch fails the build) and sets `TANIK_SOURCEAFIS_DEPS_DIR=/opt/sourceafis-deps`. If a jar is missing or corrupt, the first fingerprint request fails with an error naming the missing jars instead of a `NoClassDefFoundError`.
 
 ## Tests
 
@@ -69,6 +81,13 @@ docker run --rm -p 8000:8000 -v tanik-data:/data tanik-inference:dev
 
 # health check
 curl http://localhost:8000/api/v1/health
+```
+
+Fingerprint enrol + verify against the running image (checked 2026-12-15 with NIST MINEX III validation images, see `apps/inference/tests/conftest.py`; PNG files):
+
+```bash
+curl -F image=@right_index.png http://localhost:8000/api/v1/fingerprint/enroll          # 201, returns subject_id
+curl -F image=@right_index.png -F subject_id=<id> http://localhost:8000/api/v1/fingerprint/verify   # 200, matched: true
 ```
 
 The `docker-compose.yml` at the repo root wires this image alongside the Next.js client on an internal bridge network.

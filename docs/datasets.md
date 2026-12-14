@@ -19,7 +19,7 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Primary source:** Multimedia University's original distribution page (historically `pesona.mmu.edu.my/~ccteo/`; intermittently available).
 - **Phase 0 is fetched from:** `https://github.com/emrealtann/IrisRecognition` (MIT-licensed) as a practical mirror of the MMU1 set. The upstream repository credits Multimedia University; TANIK does not claim the data.
 - **License / terms:** MMU is distributed for academic research. No commercial use. No redistribution from the MMU project itself — TANIK references but does not host the images.
-- **Role here:** Phase 0 teaching notebook only. Not used for FAR/FRR in any reported metric.
+- **Role here:** Phase 0 teaching notebook, and since Phase 3 `#43` the preliminary iris smoke-test set in `docs/performance.md` (generated block, labelled preliminary with N and 95 % intervals). Too small (4 identities, left eyes only) to calibrate thresholds or claim accuracy. Run: `run_evaluation.py --modality iris --dataset mmu --path <mmu folder>`, then `--write-doc`.
 
 ## Planned (access in progress)
 
@@ -31,6 +31,11 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Delivery:** Direct link from PolyU after approval.
 - **Storage:** outside the repo (suggested `~/datasets/polyu-cross-spectral/`); never committed.
 - **License terms:** non-commercial research only; no redistribution; cite Ramaiah & Kumar 2017 in any publication using the dataset.
+- **Harness plug-in (ready, untested on real files):** `--dataset polyu`. The exact file names of the delivered archive are unknown until access is granted, so the adapter accepts two plain layouts; if the archive uses neither, rename/symlink into one of them (or extend `polyu_rule` in `tests/evaluation/adapters.py`) — files that match neither are skipped, so check the image count in `summary.json` against the expected total.
+  - flat: `<subject>_<L|R>_<capture>.<ext>` anywhere under the folder (`-` also works as the separator), e.g. `NIR/001_L_01.bmp`;
+  - nested: `<subject>/<L|R|left|right>/<capture>.<ext>`, e.g. `007/L/1.bmp`.
+  - Leading zeros in the subject id are ignored. Files under a `VIS`/`visible` folder are skipped: open-iris is trained on NIR images, so the first run is NIR only; a cross-spectral (VIS vs NIR) run is a separate evaluation.
+  - Command: `PYTHONPATH=apps/inference .venv/bin/python tests/evaluation/run_evaluation.py --modality iris --dataset polyu --path ~/datasets/polyu-cross-spectral --out tests/evaluation/results`, then `--write-doc`. All-vs-all on the full set is about 78.6 million pairs (12,540 images), which at the roughly 5 ms per pair seen on the MMU run (0.6 s for 120 pairs) would take days and make the JSON score cache very large; for a first pass use `--limit` or point `--path` at a subject subset, and report that subset size.
 
 ### ND-IRIS-0405 (University of Notre Dame — superseded as primary)
 
@@ -45,6 +50,10 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 
 - **Status:** Not yet requested. Site (`biometrics.idealtest.org`) intermittently unreachable from multiple networks during 2026-04-26 testing. Outreach draft ready (`docs/outreach/casia-iris-request.md`); send if/when site becomes reachable and PolyU has not delivered.
 - **Access:** Formal request via CASIA's biometrics group.
+- **Harness plug-in (ready, untested on real files):** `--dataset casia`. Expected names:
+  - CASIA-IrisV4: `S<subset><subject><L|R><capture>.jpg`, e.g. `CASIA-Iris-Interval/001/L/S1001L01.jpg` (subset 1 = Interval, 2 = Lamp, 5 = Thousand). The subset digit is part of the identity, so subject 001 of Lamp never merges with subject 001 of Interval; point `--path` at one subset folder to evaluate it alone.
+  - CASIA-IrisV1: `<eye-class>_<session>_<capture>.bmp`, e.g. `001_1_2.bmp`. V1 has no eye-side label: each class is one eye, encoded as `left` (same choice as the Worldcoin fixtures). V1's pupils were manually edited by its makers, which makes segmentation unrealistically easy — do not use V1 numbers as an accuracy claim.
+  - Command: `... run_evaluation.py --modality iris --dataset casia --path <subset folder> --out tests/evaluation/results`, then `--write-doc`. Names that match neither pattern are skipped; check the image count in `summary.json`.
 
 ### UBIRIS.v2 (University of Beira Interior) — fallback
 
@@ -67,12 +76,14 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Role here:** Phase 2 binding + discrimination tests for the SourceAFIS / JPype engine. The `tests/conftest.py` `fingerprint_bytes` fixture downloads these into a gitignored cache (`tests/fixtures/_cache/`) on first run, mirroring the iris-fixture pattern. They are **not redistributed via this repository**.
 - **Out of scope here:** MINEX validation has no within-finger pairs, so Phase 3 evaluation cannot use it for genuine-vs-impostor scoring. That dataset (FVC-style or similar with multiple impressions per finger) is captured in `BACKLOG.md` as the dataset gap to close before Phase 3.
 
-## Planned (access in progress) — fingerprint
+### FVC2002 DB1_B (Phase 3 evaluation — fingerprint)
 
-### FVC2002 / FVC2004 DB1_B (free subsets)
-
-- **Composition (typical):** 80 fingerprint images per database in the "B" subset (10 fingers × 8 impressions). Multiple impressions per finger is the property MINEX III lacks and is what makes FVC-style data the right choice for genuine-vs-impostor scoring.
-- **Status:** noted as the natural Phase 3 candidate for genuine/impostor pairs. The competition's "B" subsets are widely treated as freely usable for academic research; the FVC website is no longer authoritative, so any use must verify the licence wording at acquisition time. Not vendored, not yet referenced in tests. BACKLOG-tracked.
+- **Composition used:** FVC2002 Database 1, set "B": 80 images = 10 fingers (ids 101–110) × 8 impressions (`<finger>_<impression>.tif`), optical sensor, 388×374 px at 500 dpi (Maio et al. 2002). All 80 encode with SourceAFIS 3.18.1. All-vs-all gives 280 genuine and 2,880 impostor pairs — a small set; the numbers it produces are preliminary and say so in `docs/performance.md`.
+- **Primary source:** FVC2002 download page, <http://bias.csr.unibo.it/fvc2002/download.asp> → `Downloads/DB1_B.zip` (4,723,862 bytes, fetched 2026-12-14). Direct download: no registration, form, login or licence click-through. The same page offers DB2_B–DB4_B, and the FVC2000 and FVC2004 pages offer their own `DB*_B` sets the same way.
+- **License / terms — exact wording, as checked 2026-12-14:** the download page carries **no licence text**. Its only terms-like wording is the footer "© 2001-2002 BioLab - University of Bologna" and the note that "The full FVC2000, FVC2002 and FVC2004 databases are available with the: Handbook of Fingerprint Recognition (Third Edition) D. Maltoni, D. Maio, A. K. Jain, J. Feng Springer, 2022." TANIK therefore treats the B sets as copyrighted research data offered for free download: used locally for evaluation only, **never redistributed** (not committed, not mirrored, not packaged), and credited. If BioLab publishes stricter terms, this entry and the evaluation follow them.
+- **Citation:** D. Maio, D. Maltoni, R. Cappelli, J. L. Wayman, A. K. Jain, "FVC2002: Second Fingerprint Verification Competition", *Proc. 16th ICPR*, 2002, vol. 3, pp. 811–814.
+- **Where it lives:** outside the repo, e.g. `notebooks/data/fvc2002/DB1_B/` (gitignored). Scored with `tests/evaluation/run_evaluation.py --modality fingerprint --dataset fvc --path <DB1_B folder> --jar-dir <jars> --source-label "FVC2002 DB1_B"`, run inside the inference Docker image (the host has no Java 17); `--jar-dir` points at SourceAFIS's dependency jars fetched by `python -m tanik_inference.vendor.sourceafis_deps fetch <jars>` (the vendored jar is not self-contained). FVC2000, FVC2002 and FVC2004 each ship different `DB1_B`…`DB4_B` sets, so the run refuses to start unless the release is known — from an `fvc2002`-style folder in `--path` or from `--source-label` — and the performance table names it.
+- **Not used:** FVC A sets (the full databases) — they ship with the Springer handbook, not as a free download.
 
 ## Planned (access in progress) — PAD (Phase 4)
 

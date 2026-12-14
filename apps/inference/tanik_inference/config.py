@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any, List, Optional
 
 from pydantic import BaseSettings, validator
 
@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     iris_match_threshold: float = 0.37
     fingerprint_match_threshold: float = 40.0
     max_upload_bytes: int = 10 * 1024 * 1024
+    # Folder holding SourceAFIS's runtime-dependency jars (see
+    # vendor/sourceafis_deps.py). None = tanik_inference/vendor/deps.
+    sourceafis_deps_dir: Optional[str] = None
 
     # Fusion parameters — placeholder values, see docs/fusion.md.
     # Will be re-derived from a held-out calibration set in Phase 3 #43.

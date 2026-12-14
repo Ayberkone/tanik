@@ -15,17 +15,39 @@ out-of-date local venv). Calls only fail at the point you actually try to
 encode or match — the FastAPI app and the iris stack continue to work.
 """
 
-from typing import Optional, Tuple
+from pathlib import Path
+from typing import List, Optional, Tuple
 
 from fastapi.concurrency import run_in_threadpool
 
-from .vendor import sourceafis_jar_path
+from .config import settings
+from .vendor import sourceafis_deps, sourceafis_jar_path
 
 name = "fingerprint"
 
 _SOURCEAFIS_VERSION = "3.18.1"
 
 _jvm_started = False
+
+
+def jvm_classpath(deps_dir: Optional[Path] = None) -> List[str]:
+    """SourceAFIS jar + every pinned runtime-dependency jar, as absolute paths.
+
+    The vendored SourceAFIS jar is not a fat jar: without jackson, fastutil &
+    co. on the classpath, the first ``FingerprintTemplate`` fails deep inside
+    the JVM with ``NoClassDefFoundError``. Checking up front turns that into a
+    ``FileNotFoundError`` that names the missing jars and the fetch command.
+
+    ``deps_dir`` defaults to ``TANIK_SOURCEAFIS_DEPS_DIR``, else
+    ``tanik_inference/vendor/deps``.
+    """
+    if deps_dir is None:
+        configured = settings.sourceafis_deps_dir
+        deps_dir = Path(configured) if configured else sourceafis_deps.DEFAULT_DEPS_DIR
+    jar = sourceafis_jar_path()
+    if not jar.is_file():
+        raise FileNotFoundError(f"vendored SourceAFIS jar missing: {jar}")
+    return [str(jar), *sourceafis_deps.classpath(deps_dir)]
 
 
 def _ensure_jvm() -> None:
@@ -36,10 +58,11 @@ def _ensure_jvm() -> None:
     import jpype.imports  # noqa: F401  enables `from com.machinezoo... import ...`
 
     if not jpype.isJVMStarted():
+        classpath = jvm_classpath()
         # Use JPype's default conversion settings (don't pin convertStrings —
         # the flag's default has flipped between releases and pinning has
         # caused subtle Java-string handling drift in the past).
-        jpype.startJVM(classpath=[str(sourceafis_jar_path())])
+        jpype.startJVM(classpath=classpath)
     _jvm_started = True
 
 

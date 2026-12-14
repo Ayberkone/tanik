@@ -47,6 +47,10 @@ jobs:
           IRIS_ENV=SERVER uv pip install --python .venv/bin/python \
             "git+https://github.com/worldcoin/open-iris.git"
 
+      - name: Fetch SourceAFIS runtime dependencies
+        # Pinned jars from Maven Central, each SHA-1-checked; not committed.
+        run: PYTHONPATH=apps/inference .venv/bin/python -m tanik_inference.vendor.sourceafis_deps fetch
+
       - name: Cache Hugging Face model
         uses: actions/cache@v4
         with:
