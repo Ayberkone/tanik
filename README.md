@@ -4,7 +4,7 @@
 >
 > An open-source, multi-modal biometric authentication kiosk. Iris + fingerprint, fused into a single identity decision, with honest metrics and a clear threat model.
 
-**Status (2026-12):** Phases 1 and 2 are built: iris and fingerprint enrolment and verification work end-to-end. Phase 3 is in progress. The unified `/api/v1/verify` fusion endpoint exists, but its weights are a **placeholder calibration** (the API reports `calibration_status: "placeholder"`). **No measured FAR/FRR numbers exist yet.** They are waiting on an evaluation dataset; see [`docs/performance.md`](docs/performance.md). There is no liveness / presentation-attack detection yet (Phase 4). Phase definitions are in [`ROADMAP.md`](ROADMAP.md) and history is in [`CHANGELOG.md`](CHANGELOG.md).
+**Status (2026-12):** Phases 1 and 2 are built: iris and fingerprint enrolment and verification work end-to-end. Phase 3 is in progress. The unified `/api/v1/verify` fusion endpoint exists, but its weights are a **placeholder calibration** (the API reports `calibration_status: "placeholder"`). **Only preliminary FAR/FRR numbers exist**, measured by the evaluation harness on small public sets (MMU iris, FVC2002 DB1_B fingerprint) and published with sample sizes and 95 % intervals in [`docs/performance.md`](docs/performance.md). They are too small to support real-world claims; the evaluation on a large gated dataset is still pending. There is no liveness / presentation-attack detection yet (Phase 4). Phase definitions are in [`ROADMAP.md`](ROADMAP.md) and history is in [`CHANGELOG.md`](CHANGELOG.md).
 
 **Hosted demo: offline.** The public backend on Render (tanik.onrender.com) is suspended and offline, so the hosted client can't enrol or verify. Run it locally instead (below).
 
@@ -89,13 +89,13 @@ A working-draft threat model is at `docs/threat-model.md`; it will be revised th
 
 ## Honest metrics
 
-A biometric system without measured FAR (False Accept Rate) and FRR (False Reject Rate) on a known test set is a demo, not a system. Measured numbers will live in `docs/performance.md`, generated from `tests/evaluation/` — both arrive in Phase 3. **No FAR/FRR numbers appear anywhere in the repo until they have been measured on a real test set.** "TBD — awaiting evaluation run" is the correct placeholder; an invented "1 in 1,000,000" is not.
+A biometric system without measured FAR (False Accept Rate) and FRR (False Reject Rate) on a known test set is a demo, not a system. Measured numbers live in `docs/performance.md` and are written there only by the harness in `tests/evaluation/` (`run_evaluation.py --write-doc`), never by hand — this README deliberately quotes none. Today they are preliminary small-set results, each with its dataset, pair counts and a 95 % confidence interval; the large-dataset evaluation is still TBD. An invented "1 in 1,000,000" never appears.
 
 The fusion weights (iris vs fingerprint) will not be pulled from the air. They will be tuned on a held-out calibration set; the methodology lives in `docs/fusion.md` (Phase 3).
 
 ## Datasets
 
-Currently in use: **MMU Iris Database** (Phase 0 spike notebook), Worldcoin's public iris demo set (downloaded as backend test fixtures), and **NIST MINEX III** validation imagery (Phase 2 fingerprint test fixtures, U.S. public domain). Source, license, and access notes for every dataset are in `docs/datasets.md`. No proprietary or private biometric data is included in the repo, ever — `notebooks/data/` and the test fixture cache are gitignored. The **PolyU Cross-Spectral Iris Database** (Hong Kong PolyU, web-form access, NIR + visible paired) is the primary Phase 3 iris evaluation dataset — application sent 2026-04-26, but stalled (no reply in ~3 months). Two fallbacks have been worked in parallel: the **ND-IRIS-0405** honest-ask to Notre Dame CVRL was **refused (2026-07-17)** — no path for unaffiliated authors — and **CASIA-Iris-V4** is now the active NIR fallback (outreach sent to the CBSR maintainer after the registration portal returned HTTP 503). An FVC-style fingerprint set with multiple impressions per finger is the parallel Phase 3 dependency on the fingerprint side.
+Currently in use: **MMU Iris Database** (Phase 0 spike notebook), Worldcoin's public iris demo set (downloaded as backend test fixtures), and **NIST MINEX III** validation imagery (Phase 2 fingerprint test fixtures, U.S. public domain). Source, license, and access notes for every dataset are in `docs/datasets.md`. No proprietary or private biometric data is included in the repo, ever — `notebooks/data/` and the test fixture cache are gitignored. The **PolyU Cross-Spectral Iris Database** (Hong Kong PolyU, web-form access, NIR + visible paired) is the primary Phase 3 iris evaluation dataset — application sent 2026-04-26, but stalled (no reply in ~3 months). Two fallbacks have been worked in parallel: the **ND-IRIS-0405** honest-ask to Notre Dame CVRL was **refused (2026-07-17)** — no path for unaffiliated authors — and **CASIA-Iris-V4** is now the active NIR fallback (outreach sent to the CBSR maintainer after the registration portal returned HTTP 503). On the fingerprint side, the freely downloadable **FVC2002 DB1_B** sample set (multiple impressions per finger) is used for the preliminary evaluation; a larger fingerprint set is still a Phase 3 dependency.
 
 ## Quickstart (manual)
 
@@ -139,7 +139,7 @@ tanik/
 │   ├── [employer]-pitch-deck.md  # Marp-compatible 20-slide deck for talks
 │   ├── glossary.md          # Biometrics vocabulary reference card
 │   ├── comparison.md        # TANIK vs commercial vendors + other open-source
-│   └── performance.md       # Skeleton; arrives in Phase 3 #43 (auto-generated)
+│   └── performance.md       # Preliminary FAR/FRR on small public sets (written by tests/evaluation, #43)
 ├── notebooks/
 │   ├── 00_iris_spike.ipynb  # Phase 0 walkthrough of the open-iris pipeline
 │   └── README.md
