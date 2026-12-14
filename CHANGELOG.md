@@ -2,11 +2,44 @@
 
 All notable changes to TANIK go here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres roughly to [Semantic Versioning](https://semver.org/) at the per-phase level — there is no formal release cadence yet, so the sections below are organised by **roadmap phase** rather than by version tag.
 
-The first tagged release will land at the end of Phase 5.
+Before `v0.1.0` the sections were organised by roadmap phase. `v0.1.0` is the first tag: a snapshot taken mid-Phase 3 so people can try a pinned version, not a "Phase 5 done" release. From here on, changes collect under [Unreleased] and move into a version section when the owner tags one (steps in [`RELEASING.md`](RELEASING.md)).
 
 ---
 
 ## [Unreleased]
+
+Nothing yet since `v0.1.0`.
+
+---
+
+## [0.1.0] — first tagged release (date set when the owner tags it)
+
+### What you get
+
+- **A one-command local demo.** `make samples` downloads public iris images (Worldcoin `open-iris` demo set) and NIST MINEX III fingerprints into a gitignored `samples/` folder; `make demo` builds and starts the inference service and the client with Docker Compose, waits for `/api/v1/health` and prints the URLs and a `curl` example. `make down` stops it.
+- **An offline CLI with no server and no database.** `python -m tanik_inference.cli match --modality iris|fingerprint A B` (installed as `tanik match`) runs the same engines on two files and prints MATCH / NO MATCH with the score. Exit 0 = match, 1 = no match, 2 = error. Fingerprint needs Java 17.
+- **Enrol and verify for both modalities** over HTTP (`/api/v1/iris/*`, `/api/v1/fingerprint/*`) and in the Next.js client. Iris uses [`worldcoin/open-iris`](https://github.com/worldcoin/open-iris); fingerprint uses [SourceAFIS](https://sourceafis.machinezoo.com/) 3.18.1 through JPype. Only templates are stored, never raw images.
+- **A fusion endpoint, `POST /api/v1/verify`, with placeholder calibration.** Weights and normalisation anchors are defaults, not measured; every response says `calibration_status: "placeholder"`.
+- **An evaluation harness and its first numbers.** `tests/evaluation/run_evaluation.py` scores every pair of a dataset, reports FAR/FRR/EER with 95 % Clopper–Pearson intervals, and writes the measured block of [`docs/performance.md`](docs/performance.md). The first runs are on small public sets (MMU1 iris: 4 identities; FVC2002 DB1_B fingerprint: 10 fingers). They show that the pipeline works; they do not measure real-world accuracy. The numbers, with sample sizes and intervals, live only in that document.
+
+### Known limits in this release
+
+- No liveness / presentation-attack detection. A printed iris photo of an enrolled subject will match (Phase 4).
+- Fusion calibration is a placeholder (see above).
+- The public fingerprint samples have one impression per finger, so the fingerprint demo with them can only show a correct non-match.
+- No authentication, no template encryption at rest, no replay protection. See [`docs/threat-model.md`](docs/threat-model.md).
+- The hosted demo (Render backend) is offline; run it locally.
+
+### Added — first-minute experience (2026-12)
+
+- **`tanik_inference/cli.py`** — offline `match` command for iris and fingerprint; unexpected engine errors exit 2 rather than looking like a non-match.
+- **`scripts/fetch-samples.sh`** (`make samples`) — idempotent, time-boxed downloads; NIST raw `.gray` prints transcoded to PNG with the Python standard library.
+- **`scripts/demo.sh`** (`make demo` / `make down`) — compose up with a bounded health wait.
+
+### Added — evaluation harness (2026-12)
+
+- **`tests/evaluation/`** — pairing, FAR/FRR/EER and Clopper–Pearson intervals (`metrics.py`, `harness.py`), dataset adapters for MMU, the Worldcoin fixtures and FVC `DB*_B` (`adapters.py`), `run_evaluation.py` (CSV scores, JSON summary, template/score cache) and `--write-doc`, which regenerates the measured block of `docs/performance.md`. Service thresholds are deliberately left at their defaults: the sets are too small to move them.
+
 
 ### Fixed — fingerprint endpoints in Docker (2026-12-15)
 
