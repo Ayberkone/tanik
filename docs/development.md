@@ -56,6 +56,7 @@ All optional, prefixed `TANIK_`:
 | `TANIK_IRIS_MATCH_THRESHOLD` | `0.37` | Hamming distance below which iris verify returns `matched: true` |
 | `TANIK_FINGERPRINT_MATCH_THRESHOLD` | `40.0` | SourceAFIS similarity at or above which fingerprint verify returns `matched: true` (FMR=0.01% per upstream) |
 | `TANIK_MAX_UPLOAD_BYTES` | `10485760` | reject uploads larger than this with 413 |
+| `TANIK_SOURCEAFIS_DEPS_DIR` | `tanik_inference/vendor/deps` | folder with SourceAFIS's pinned runtime-dependency jars (fill it with `python -m tanik_inference.vendor.sourceafis_deps fetch`); the fingerprint engine refuses to start the JVM, naming the missing jars, if any is absent or fails its SHA-1 |
 
 #### Phase 3 fusion (unified `/api/v1/verify`)
 
