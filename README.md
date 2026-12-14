@@ -29,12 +29,12 @@ make down      # stop it
 
 Needs Docker, curl and python3. The first `make demo` builds both images, which took about 2–3 minutes on one cold-cache run. Later runs start in seconds. With the samples, enrolling `samples/iris/subject1_a.png` and verifying `subject1_b.png` matches; a different subject does not.
 
-No Docker? If you have a Python 3.10 env with the backend installed (`apps/inference/README.md`), the offline CLI runs the same engines on two files with no server and no database:
+No Docker? If you have a Python 3.10 env with the backend installed (`apps/inference/README.md`), the offline CLI runs the same engines on two files with no server and no database. The fingerprint line also needs Java 17 and SourceAFIS's dependency jars, fetched once with `python -m tanik_inference.vendor.sourceafis_deps fetch`:
 
 ```bash
 python -m tanik_inference.cli match --modality iris samples/iris/subject1_a.png samples/iris/subject1_b.png   # MATCH
 python -m tanik_inference.cli match --modality iris samples/iris/subject1_a.png samples/iris/subject2_a.png   # NO MATCH
-python -m tanik_inference.cli match --modality fingerprint samples/fingerprint/a001_right_index.png samples/fingerprint/a002_right_index.png   # needs Java 17; NO MATCH
+python -m tanik_inference.cli match --modality fingerprint samples/fingerprint/a001_right_index.png samples/fingerprint/a002_right_index.png   # NO MATCH
 ```
 
 The public fingerprint samples (NIST MINEX III) have only one impression per finger. So the fingerprint demo can only show a correct *non*-match; a same-finger pair needs a dataset this repo doesn't have yet.

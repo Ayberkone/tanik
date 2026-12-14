@@ -146,3 +146,21 @@ def test_fingerprint_distinct_fingers_do_not_match(capsys, tmp_path, fingerprint
     code, out, _ = _run(capsys, "match", "--modality", "fingerprint", "--json", a, b)
     assert code == cli.EXIT_NO_MATCH
     assert json.loads(out)["matched"] is False
+
+
+@needs_jvm
+def test_fingerprint_module_entrypoint_exits(tmp_path, fingerprint_bytes):
+    """The fingerprint CLI exits after printing, as a real process.
+
+    Regression: the JVM used to start on a thread-pool worker, and JPype's
+    exit hook then hung the process forever after the result was printed.
+    In-process tests can't see that, so this runs a subprocess with a timeout.
+    """
+    a = _write(tmp_path, "a.png", fingerprint_bytes["subject_a001_right_index"])
+    b = _write(tmp_path, "b.png", fingerprint_bytes["subject_a002_left_index"])
+    proc = subprocess.run(
+        [sys.executable, "-m", "tanik_inference.cli", "match", "--modality", "fingerprint", a, b],
+        cwd=APP_DIR, capture_output=True, text=True, timeout=180,
+    )
+    assert proc.returncode == cli.EXIT_NO_MATCH, proc.stderr
+    assert "NO MATCH" in proc.stdout

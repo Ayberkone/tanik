@@ -53,6 +53,11 @@ Nothing yet since `v0.1.0`.
 
 - The employer briefing and the talk deck moved out of the public tree (into a gitignored `docs/private/`); the docs index, README tree and architecture tree no longer list them. Docs that addressed one specific company now address biometrics engineers in general.
 
+### Fixed — fingerprint CLI hung after printing (2026-12-15)
+
+- `python -m tanik_inference.cli match --modality fingerprint …` printed the right decision and then never exited. The JVM was started on an `asyncio.to_thread` worker, and JPype's exit hook (`DestroyJavaVM` from the main thread) then waits forever. The CLI now starts the JVM on the main thread first (`fingerprint_engine.start_jvm()`). New subprocess test with a timeout: it fails (times out) without the fix.
+- README: the fingerprint CLI line also needs the SourceAFIS dependency jars (`python -m tanik_inference.vendor.sourceafis_deps fetch`), not only Java 17.
+
 ### Fixed — client first impression (2026-12-15)
 
 - The UI rendered in the browser's serif fallback: `globals.css` defined `--font-sans: var(--font-sans)` (a self-reference, so invalid). It now points at the Geist variable `--font-geist-sans`.

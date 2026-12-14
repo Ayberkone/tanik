@@ -116,8 +116,19 @@ def run_match(
         }
 
     thr = settings.fingerprint_match_threshold if threshold is None else threshold
-    score = float(asyncio.run(_match_fingerprint(a, b)))
     from . import fingerprint_engine
+
+    # Start the JVM here, on the main thread, before asyncio.run hands the
+    # work to a thread pool; see fingerprint_engine.start_jvm for the exit hang
+    # this prevents.
+    try:
+        fingerprint_engine.start_jvm()
+    except ImportError as exc:
+        raise CLIError(
+            "fingerprint matching needs JPype1 and Java 17 (SourceAFIS runs on the JVM): "
+            f"{exc}"
+        ) from exc
+    score = float(asyncio.run(_match_fingerprint(a, b)))
 
     return {
         "modality": "fingerprint",

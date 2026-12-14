@@ -66,6 +66,19 @@ def _ensure_jvm() -> None:
     _jvm_started = True
 
 
+def start_jvm() -> None:
+    """Start the JVM now, on the calling thread (no-op if already running).
+
+    A short-lived process should call this on its main thread before any
+    fingerprint work. Otherwise the first ``encode``/``match`` starts the
+    JVM on an ``asyncio.to_thread`` worker, and JPype's exit hook
+    (``DestroyJavaVM`` from the main thread) then hangs forever: the CLI
+    printed its result and never exited (seen on macOS, JPype 1.8.1,
+    OpenJDK 17).
+    """
+    _ensure_jvm()
+
+
 def template_version() -> str:
     return f"sourceafis/{_SOURCEAFIS_VERSION}"
 
