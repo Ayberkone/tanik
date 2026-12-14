@@ -35,6 +35,7 @@ import datetime as _dt
 import json
 import logging
 import platform
+import re
 import subprocess
 import sys
 import time
@@ -164,6 +165,7 @@ async def evaluate(
     modality: str,
     threshold: float,
     higher_is_better: bool,
+    source_label: Optional[str] = None,
 ) -> Dict[str, object]:
     t0 = time.monotonic()
     version = engine.template_version()
@@ -197,6 +199,7 @@ async def evaluate(
         "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
         "protocol": "all-vs-all unordered pairs; identity = (subject, eye side | finger)",
         "source_folder": root.name,
+        "source_label": source_label,
         "environment": {
             "python": platform.python_version(),
             "platform": platform.platform(terse=True),
@@ -249,6 +252,12 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         default=None,
         help="decision threshold (default: the service's TANIK_*_MATCH_THRESHOLD setting)",
     )
+    p.add_argument(
+        "--source-label",
+        default=None,
+        help="exact release name printed in docs/performance.md, e.g. 'FVC2002 DB1_B' "
+        "(FVC: inferred from an FVC2000/2002/2004 folder in --path, otherwise required)",
+    )
     p.add_argument("--limit", type=int, default=None, help="use only the first N images (smoke runs)")
     p.add_argument(
         "--jar-dir",
@@ -287,6 +296,24 @@ def git_commit(repo: Path) -> str:
     return sha + ("+dirty" if dirty else "")
 
 
+_FVC_YEAR = re.compile(r"fvc[ _-]?(2000|2002|2004)", re.IGNORECASE)
+
+
+def infer_source_label(dataset: str, root: Path) -> Optional[str]:
+    """'FVC2002 DB1_B' from a path like .../fvc2002/DB1_B; None when it cannot be told.
+
+    FVC2000, FVC2002 and FVC2004 each ship different DB1..DB4 sets, so a folder
+    name like ``DB1_B`` alone does not say which data was measured.
+    """
+    if dataset != "fvc":
+        return None
+    for part in reversed(root.parts):
+        m = _FVC_YEAR.search(part)
+        if m:
+            return f"FVC{m.group(1)} {root.name}"
+    return None
+
+
 def write_doc_cmd(args: argparse.Namespace) -> int:
     from perf_doc import write_doc
 
@@ -315,6 +342,15 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"no {args.dataset} images found under {root}", file=sys.stderr)
         return 1
 
+    source_label = args.source_label or infer_source_label(args.dataset, root)
+    if args.dataset == "fvc" and not source_label:
+        print(
+            "FVC2000, FVC2002 and FVC2004 ship different DB*_B sets; pass --source-label "
+            "(e.g. 'FVC2002 DB1_B') so the results name the release",
+            file=sys.stderr,
+        )
+        return 2
+
     threshold, higher = default_threshold(args.modality)
     if args.threshold is not None:
         threshold = args.threshold
@@ -336,6 +372,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             modality=args.modality,
             threshold=threshold,
             higher_is_better=higher,
+            source_label=source_label,
         )
     )
     c = summary["counts"]

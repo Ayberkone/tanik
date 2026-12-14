@@ -131,3 +131,10 @@ def test_threshold_sanity_looser_default():
     block = render([s], commit="x")
     assert "looser than the EER point" in block
     assert "beyond every impostor score" not in block
+
+
+def test_fvc_heading_names_the_competition_year():
+    labelled = dict(OVERLAP_FP, source_label="FVC2002 DB1_B")
+    assert "### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB1_B\n" in render([labelled], commit="x")
+    # An older summary without the release must not pass for a known year.
+    assert "competition year not recorded" in render([OVERLAP_FP], commit="x")

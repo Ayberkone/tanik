@@ -94,3 +94,34 @@ def test_cache_ignored_for_other_engine_version(tmp_path):
 def test_cli_requires_known_dataset():
     with pytest.raises(SystemExit):
         parse_args(["--modality", "iris", "--dataset", "nope", "--path", "."])
+
+
+def test_fvc_release_inferred_from_path_or_none():
+    from run_evaluation import infer_source_label
+
+    assert infer_source_label("fvc", Path("/x/fvc2002/DB1_B")) == "FVC2002 DB1_B"
+    assert infer_source_label("fvc", Path("/x/FVC2004_free/DB3_B")) == "FVC2004 DB3_B"
+    assert infer_source_label("fvc", Path("/data/DB1_B")) is None  # year unknown
+    assert infer_source_label("mmu", Path("/x/fvc2002/mmu")) is None
+
+
+def test_fvc_run_without_release_is_refused(tmp_path, capsys):
+    from run_evaluation import main
+
+    root = tmp_path / "DB1_B"
+    root.mkdir()
+    (root / "101_1.tif").write_bytes(b"x")
+    rc = main(["--modality", "fingerprint", "--dataset", "fvc", "--path", str(root),
+               "--out", str(tmp_path / "out")])
+    assert rc == 2
+    assert "--source-label" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()  # refused before anything is written
+
+
+def test_source_label_recorded_in_summary(tmp_path):
+    samples = collect_samples(_mmu(tmp_path), mmu_rule, (".bmp",))
+    s = asyncio.run(
+        evaluate(CountingEngine(), samples, root=tmp_path / "mmu", out_dir=tmp_path, dataset="mmu",
+                 modality="iris", threshold=0.37, higher_is_better=False, source_label="MMU1 mirror")
+    )
+    assert json.loads((tmp_path / "summary.json").read_text())["source_label"] == "MMU1 mirror" == s["source_label"]

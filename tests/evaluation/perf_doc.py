@@ -24,7 +24,7 @@ END = "<!-- END GENERATED -->"
 DATASET_LABELS = {
     "mmu": "MMU1 iris (public mirror)",
     "worldcoin": "Worldcoin open-iris demo images",
-    "fvc": "FVC fingerprint `DB*_B`",
+    "fvc": "FVC fingerprint `DB*_B` sample set",
 }
 SCORE_LABELS = {
     "iris": "fractional Hamming distance (lower = more similar; accept if score ≤ threshold)",
@@ -73,7 +73,13 @@ def _rate_cell(r: Dict[str, object]) -> str:
 
 def _label(s: Dict[str, object]) -> str:
     label = DATASET_LABELS.get(s["dataset"], s["dataset"])
+    release = s.get("source_label")
+    if release:
+        return f"{label} — {release}"
     folder = s.get("source_folder")
+    if s["dataset"] == "fvc":  # DB1_B exists in FVC2000, 2002 and 2004 with different data
+        where = f"folder `{folder}`, " if folder else ""
+        return f"{label}, {where}competition year not recorded"
     return f"{label}, folder `{folder}`" if folder else label
 
 
