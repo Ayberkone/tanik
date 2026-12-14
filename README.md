@@ -1,5 +1,10 @@
 # TANIK
 
+[![backend tests](https://github.com/Ayberkone/tanik/actions/workflows/backend.yml/badge.svg?branch=main)](https://github.com/Ayberkone/tanik/actions/workflows/backend.yml)
+[![client tests](https://github.com/Ayberkone/tanik/actions/workflows/client.yml/badge.svg?branch=main)](https://github.com/Ayberkone/tanik/actions/workflows/client.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](apps/inference/pyproject.toml)
+
 > Tanık *(tah-nuhk)* — Turkish for **witness**; the one who attests that something is true.
 >
 > An open-source, multi-modal biometric authentication kiosk. Iris + fingerprint, fused into a single identity decision, with honest metrics and a clear threat model.
@@ -176,4 +181,4 @@ This is primarily a personal demonstration project, but thoughtful issues and pu
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [`LICENSE`](LICENSE).
