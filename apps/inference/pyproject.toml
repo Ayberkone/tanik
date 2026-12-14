@@ -17,6 +17,9 @@ dependencies = [
     "jpype1>=1.7,<2",
 ]
 
+[project.scripts]
+tanik = "tanik_inference.cli:_entrypoint"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
