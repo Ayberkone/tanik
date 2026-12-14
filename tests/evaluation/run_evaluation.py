@@ -166,6 +166,7 @@ async def evaluate(
     threshold: float,
     higher_is_better: bool,
     source_label: Optional[str] = None,
+    labels_persons: bool = True,
 ) -> Dict[str, object]:
     t0 = time.monotonic()
     version = engine.template_version()
@@ -209,7 +210,8 @@ async def evaluate(
             "images": len(samples),
             "images_encoded": len(enrolled),
             "encode_failures": len(enc.failures),
-            "subjects": len({s.subject for s in samples}),
+            # None = the layout has no person id; never count fingers as people.
+            "subjects": len({s.subject for s in samples}) if labels_persons else None,
             "identities": len({s.identity for s in samples}),
             "genuine_pairs_possible": len(gen_pairs),
             "impostor_pairs_possible": len(imp_pairs),
@@ -373,11 +375,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             threshold=threshold,
             higher_is_better=higher,
             source_label=source_label,
+            labels_persons=adapter.labels_persons,
         )
     )
     c = summary["counts"]
     print(
-        f"{args.dataset}: {c['images']} images, {c['subjects']} subjects, {c['identities']} identities, "
+        f"{args.dataset}: {c['images']} images, "
+        f"{c['subjects'] if c['subjects'] is not None else 'unlabelled'} subjects, {c['identities']} identities, "
         f"{c['encode_failures']} encode failures; runtime {summary['runtime_seconds']['total']}s"
     )
     m = summary["metrics"]

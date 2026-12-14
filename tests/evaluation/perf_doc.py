@@ -51,6 +51,19 @@ def _n(x: int) -> str:
     return f"{x:,}"
 
 
+def _subjects(s: Dict[str, object]) -> str:
+    """Person count, or "not labelled" when the layout has no person id.
+
+    FVC names files by finger only, so a finger count must not pass for a
+    person count. Older FVC summaries (before ``subjects`` could be None)
+    stored the finger count there; they are treated as unlabelled too.
+    """
+    n = s["counts"].get("subjects")
+    if n is None or s["dataset"] == "fvc":
+        return "not labelled (the files name fingers, not people)"
+    return _n(n)
+
+
 def _pct(rate: float) -> str:
     if rate == 0:
         return "0 %"
@@ -105,6 +118,16 @@ def _small_n_note(s: Dict[str, object]) -> str:
         f"and {_pct(far['ci_high'])} for FAR. The pairs are all-vs-all, so each image appears in many "
         "pairs and the pairs are not independent trials; the intervals (which assume independence) are "
         "therefore optimistic."
+        + _unlabelled_note(s)
+    )
+
+
+def _unlabelled_note(s: Dict[str, object]) -> str:
+    if not _subjects(s).startswith("not labelled"):
+        return ""
+    return (
+        " Each identity is one finger; the set does not say which fingers belong to the same person, "
+        "so some impostor pairs may be two fingers of one person."
     )
 
 
@@ -183,7 +206,7 @@ def render_dataset(s: Dict[str, object]) -> str:
         "| Item | Value |",
         "|---|---|",
         f"| Engine | `{s['engine_version']}` |",
-        f"| Subjects / identities | {_n(c['subjects'])} / {_n(c['identities'])} |",
+        f"| Subjects / identities | {_subjects(s)} / {_n(c['identities'])} |",
         f"| Images (encoded / failed) | {_n(c['images'])} ({_n(c['images_encoded'])} / {_n(c['encode_failures'])}) |",
         f"| Genuine / impostor pairs scored | {_n(m['genuine_pairs'])} / {_n(m['impostor_pairs'])} |",
         f"| Score | {SCORE_LABELS.get(s['modality'], 'engine-native score')} |",

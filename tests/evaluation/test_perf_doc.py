@@ -138,3 +138,20 @@ def test_fvc_heading_names_the_competition_year():
     assert "### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB1_B\n" in render([labelled], commit="x")
     # An older summary without the release must not pass for a known year.
     assert "competition year not recorded" in render([OVERLAP_FP], commit="x")
+
+
+def test_unlabelled_subjects_are_not_printed_as_a_count():
+    s = dict(OVERLAP_FP, source_label="FVC2002 DB1_B")
+    s["counts"] = dict(s["counts"], subjects=None)
+    block = render([s], commit="x")
+    assert "| Subjects / identities | not labelled" in block
+    assert "two fingers of one person" in block
+    # An old FVC summary that stored the finger count as "subjects" is still not a person count.
+    old = dict(OVERLAP_FP, source_label="FVC2002 DB1_B")
+    assert "| Subjects / identities | not labelled" in render([old], commit="x")
+
+
+def test_labelled_subjects_still_counted():
+    block = render([SEPARATED_IRIS], commit="x")
+    assert "not labelled" not in block
+    assert "two fingers of one person" not in block

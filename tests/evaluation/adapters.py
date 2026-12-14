@@ -176,12 +176,15 @@ class Adapter:
     modality: str  # "iris" | "fingerprint"
     rule: SampleRule
     extensions: Tuple[str, ...]
+    # False when filenames carry no person id (FVC: finger ids only, and the
+    # sets do not say which fingers share a person) -> subjects "not labelled".
+    labels_persons: bool = True
 
 
 ADAPTERS: Dict[str, Adapter] = {
     "mmu": Adapter("mmu", "iris", mmu_rule, (".bmp",)),
     "worldcoin": Adapter("worldcoin", "iris", worldcoin_rule, (".png",)),
-    "fvc": Adapter("fvc", "fingerprint", fvc_rule, (".tif", ".tiff", ".bmp", ".png")),
+    "fvc": Adapter("fvc", "fingerprint", fvc_rule, (".tif", ".tiff", ".bmp", ".png"), labels_persons=False),
     "polyu": Adapter("polyu", "iris", polyu_rule, (".bmp", ".jpg", ".jpeg", ".png", ".tif", ".tiff")),
     "casia": Adapter("casia", "iris", casia_rule, (".jpg", ".jpeg", ".bmp")),
 }

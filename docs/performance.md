@@ -10,7 +10,7 @@ This document reports measured performance of the iris matcher, the fingerprint 
 
 These numbers come from small datasets that are public with no signed agreement. They show that the harness works end to end and how TANIK's engines behave at their default thresholds. They are **not** a calibration and **not** a claim about real-world accuracy; the gated evaluation sets listed further down are still pending. Protocol: every unordered pair of images is scored once; a pair is genuine when both images share an identity (subject + eye side for iris, finger for fingerprint). Intervals are 95 % Clopper–Pearson.
 
-Harness code: commit `e6af92b` plus uncommitted changes under `tests/evaluation/` (normally the commit that also carries this regenerated block). Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
+Harness code: commit `1f8fd1e` plus uncommitted changes under `tests/evaluation/` (normally the commit that also carries this regenerated block). Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
 
 ### Iris — MMU1 iris (public mirror), folder `mmu`
 
@@ -37,12 +37,12 @@ Harness code: commit `e6af92b` plus uncommitted changes under `tests/evaluation/
 
 ### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB1_B
 
-**Preliminary — small public set.** 10 identities and 280 genuine pairs are far too few to support claims about real-world error rates: on this set the 95 % upper bound is 16.95 % for FRR and 0.128 % for FAR. The pairs are all-vs-all, so each image appears in many pairs and the pairs are not independent trials; the intervals (which assume independence) are therefore optimistic.
+**Preliminary — small public set.** 10 identities and 280 genuine pairs are far too few to support claims about real-world error rates: on this set the 95 % upper bound is 16.95 % for FRR and 0.128 % for FAR. The pairs are all-vs-all, so each image appears in many pairs and the pairs are not independent trials; the intervals (which assume independence) are therefore optimistic. Each identity is one finger; the set does not say which fingers belong to the same person, so some impostor pairs may be two fingers of one person.
 
 | Item | Value |
 |---|---|
 | Engine | `sourceafis/3.18.1` |
-| Subjects / identities | 10 / 10 |
+| Subjects / identities | not labelled (the files name fingers, not people) / 10 |
 | Images (encoded / failed) | 80 (80 / 0) |
 | Genuine / impostor pairs scored | 280 / 2,880 |
 | Score | SourceAFIS similarity (higher = more similar; accept if score ≥ threshold) |
@@ -53,7 +53,7 @@ Harness code: commit `e6af92b` plus uncommitted changes under `tests/evaluation/
 | FAR at FRR ≤ 1.00 % | 45.76 % (threshold ≈ 1.496, FRR 0.714 %) |
 | FAR at FRR ≤ 5.00 % | 0.972 % (threshold ≈ 15.5, FRR 5.00 %) |
 | FAR at FRR ≤ 10.00 % | 0 % (threshold ≈ 33.5, FRR 9.29 %) |
-| Generated | 2026-12-14T20:29:07+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
+| Generated | 2026-12-14T20:31:05+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
 
 **Threshold sanity — service default 40.0 against this set.**
 

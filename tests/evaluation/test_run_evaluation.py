@@ -125,3 +125,15 @@ def test_source_label_recorded_in_summary(tmp_path):
                  modality="iris", threshold=0.37, higher_is_better=False, source_label="MMU1 mirror")
     )
     assert json.loads((tmp_path / "summary.json").read_text())["source_label"] == "MMU1 mirror" == s["source_label"]
+
+
+def test_fvc_adapter_records_no_person_count(tmp_path):
+    from adapters import ADAPTERS
+
+    assert ADAPTERS["fvc"].labels_persons is False and ADAPTERS["mmu"].labels_persons is True
+    samples = collect_samples(_mmu(tmp_path), mmu_rule, (".bmp",))
+    s = asyncio.run(
+        evaluate(CountingEngine(), samples, root=tmp_path / "mmu", out_dir=tmp_path, dataset="mmu",
+                 modality="iris", threshold=0.37, higher_is_better=False, labels_persons=False)
+    )
+    assert s["counts"]["subjects"] is None and s["counts"]["identities"] == 2
