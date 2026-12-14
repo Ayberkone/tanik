@@ -116,6 +116,9 @@ def fetch(jar_dir: Path = DEFAULT_DEPS_DIR) -> None:
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(data)
+            # mkstemp creates 0600; the jars are public Maven artifacts and
+            # must be readable by the non-root user the service runs as.
+            os.chmod(tmp, 0o644)
             os.replace(tmp, dest)
         except BaseException:
             Path(tmp).unlink(missing_ok=True)

@@ -59,6 +59,16 @@ def test_fetch_writes_jar_whose_sha1_matches(tmp_path, monkeypatch):
     assert len(urls) == 1
 
 
+def test_fetched_jar_is_world_readable(tmp_path, monkeypatch):
+    # The Docker image fetches as root and runs as a non-root user: a 0600
+    # jar (mkstemp's default) made every fingerprint request fail with EACCES.
+    body = b"genuine jar bytes"
+    monkeypatch.setattr(deps, "DEPS", (("g.x", "lib", "1.0", hashlib.sha1(body).hexdigest()),))
+    monkeypatch.setattr(deps, "_download", lambda url: body)
+    deps.fetch(tmp_path)
+    assert (tmp_path / "lib-1.0.jar").stat().st_mode & 0o777 == 0o644
+
+
 def test_fetch_rejects_tampered_jar_and_leaves_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(deps, "DEPS", (("g.x", "lib", "1.0", hashlib.sha1(b"genuine").hexdigest()),))
     monkeypatch.setattr(deps, "_download", lambda url: b"tampered")
