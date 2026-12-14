@@ -10,7 +10,7 @@ This document reports measured performance of the iris matcher, the fingerprint 
 
 These numbers come from small datasets that are public with no signed agreement. They show that the harness works end to end and how TANIK's engines behave at their default thresholds. They are **not** a calibration and **not** a claim about real-world accuracy; the gated evaluation sets listed further down are still pending. Protocol: every unordered pair of images is scored once; a pair is genuine when both images share an identity (subject + eye side for iris, finger for fingerprint). Intervals are 95 % Clopper–Pearson.
 
-Harness code: commit `404398a` plus uncommitted changes under `tests/evaluation/` (normally the commit that also carries this regenerated block). Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
+Harness code: commit `e606d38` plus uncommitted changes under `tests/evaluation/` (normally the commit that also carries this regenerated block). Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
 
 ### Iris — MMU1 iris (public mirror), folder `mmu`
 
@@ -28,6 +28,12 @@ Harness code: commit `404398a` plus uncommitted changes under `tests/evaluation/
 | FRR at threshold | 0 / 24 = 0 % (95 % CI 0 % – 14.25 %) |
 | EER | 0 on this set — genuine and impostor scores do not overlap (closest genuine 0.280, closest impostor 0.414); any threshold in between gives zero errors here, so no single "EER threshold" is meaningful |
 | Generated | 2026-12-14T20:19:23+00:00; Python 3.10.20 on macOS-27.2.1 (arm64) |
+
+**Threshold sanity — service default 0.370 against this set.**
+
+- The default lies inside the gap between the closest genuine score (0.280) and the closest impostor score (0.414): 0.090 from the genuine side, 0.044 from the impostor side. On this set it makes no errors, but a gap measured on this few identities says little about where the two score distributions overlap in a real population.
+- With 96 impostor pairs the smallest false-accept rate this set can resolve is roughly 3.12 % (rule of 3). A default chosen for a lower false-match rate than that cannot be confirmed or refuted here.
+- **Default unchanged.** 4 identities is far too few to move a threshold; the service keeps its default and the unified-verify `calibration_status` stays `placeholder` until a calibration split of a gated set is run (`docs/fusion.md`).
 
 ### Fingerprint — FVC fingerprint `DB*_B`, folder `DB1_B`
 
@@ -49,6 +55,13 @@ Harness code: commit `404398a` plus uncommitted changes under `tests/evaluation/
 | FAR at FRR ≤ 10.00 % | 0 % (threshold ≈ 33.5, FRR 9.29 %) |
 | Generated | 2026-12-14T20:19:40+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
 
+**Threshold sanity — service default 40.0 against this set.**
+
+- The EER threshold on this set is ≈ 10.4; the default is stricter than the EER point: it buys a lower FAR at the cost of a higher FRR (here FAR 0 %, FRR 12.50 %).
+- The default is beyond every impostor score on this set (closest impostor 32.7), which is why no false accept was seen.
+- With 2,880 impostor pairs the smallest false-accept rate this set can resolve is roughly 0.104 % (rule of 3). A default chosen for a lower false-match rate than that cannot be confirmed or refuted here.
+- **Default unchanged.** 10 identities is far too few to move a threshold; the service keeps its default and the unified-verify `calibration_status` stays `placeholder` until a calibration split of a gated set is run (`docs/fusion.md`).
+
 ### Fused (iris + fingerprint)
 
 TBD — not measured. No public set has iris and fingerprint from the same people; pairing images from different people across datasets ("chimeric" subjects) is not reported here.
@@ -60,6 +73,16 @@ TBD — not measured. No public set has iris and fingerprint from the same peopl
 # Target evaluation (gated sets) — TBD
 
 Everything below describes the evaluation TANIK will publish once the gated datasets arrive. It is not filled in by the small public sets above.
+
+## Threshold calibration — what the small sets can and cannot say
+
+The generated block compares each service default (`TANIK_IRIS_MATCH_THRESHOLD`, `TANIK_FINGERPRINT_MATCH_THRESHOLD`) with the scores measured on the small public sets. The defaults are **deliberately not changed** from those runs:
+
+- **Too few identities.** A threshold moved to fit a handful of subjects fits those subjects; it would be tuned on the same pairs it is then reported on, which is the error the calibration/evaluation split below exists to prevent.
+- **Resolution floor.** A set can only confirm a false-accept rate down to about 3 / (impostor pairs). The fingerprint default follows SourceAFIS's own guidance for a much lower false-match rate than the small set can resolve, so the small set can show the FRR cost of that choice but cannot check its FAR claim.
+- **Capture mismatch.** The public iris images are not from TANIK's kiosk camera; the score distributions on kiosk captures will differ.
+
+What a real calibration set changes: thresholds are picked on the calibration split at a stated target (e.g. a FAR target with its achieved FRR, or the EER point), then reported once on the non-overlapping evaluation split with intervals; the fused weights and decision threshold are derived the same way (`docs/fusion.md`); and only then does `calibration_status` flip to `"calibrated"`.
 
 ## Test sets (target)
 

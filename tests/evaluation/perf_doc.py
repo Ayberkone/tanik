@@ -102,6 +102,70 @@ def _small_n_note(s: Dict[str, object]) -> str:
     )
 
 
+def threshold_sanity(s: Dict[str, object]) -> List[str]:
+    """Compare the service default threshold with what this set's scores suggest.
+
+    Descriptive only: the defaults are never changed from a small public set
+    (calibration needs a held-out set of real size, see docs/fusion.md).
+    """
+    m = s["metrics"]
+    at = m["at_threshold"]
+    thr = at["threshold"]
+    higher = m["higher_is_better"]
+    out = [f"**Threshold sanity — service default {_score(thr)} against this set.**", ""]
+    sep = separation(s)
+    if sep:
+        g_edge, i_edge = sep
+        inside = (i_edge < thr <= g_edge) if higher else (g_edge <= thr < i_edge)
+        if inside:
+            out.append(
+                f"- The default lies inside the gap between the closest genuine score ({_score(g_edge)}) "
+                f"and the closest impostor score ({_score(i_edge)}): {_score(abs(thr - g_edge))} from the "
+                f"genuine side, {_score(abs(i_edge - thr))} from the impostor side. On this set it makes "
+                "no errors, but a gap measured on this few identities says little about where the two "
+                "score distributions overlap in a real population."
+            )
+        else:
+            out.append(
+                f"- The default lies outside the gap between the closest genuine score ({_score(g_edge)}) "
+                f"and the closest impostor score ({_score(i_edge)}), so it makes errors that a threshold "
+                "inside the gap would not (see FAR/FRR above)."
+            )
+    else:
+        e_thr = m["eer"]["threshold"]
+        stricter = (thr > e_thr) if higher else (thr < e_thr)
+        if stricter:
+            trade = ("stricter than the EER point: it buys a lower FAR at the cost of a higher FRR "
+                     f"(here FAR {_pct(at['far']['rate'])}, FRR {_pct(at['frr']['rate'])})")
+        else:
+            trade = ("looser than the EER point: it buys a lower FRR at the cost of a higher FAR "
+                     f"(here FAR {_pct(at['far']['rate'])}, FRR {_pct(at['frr']['rate'])})")
+        out.append(f"- The EER threshold on this set is ≈ {_score(e_thr)}; the default is {trade}.")
+        rng = s.get("score_range")
+        if rng:
+            i_lo, i_hi = rng["impostor"]
+            worst = i_hi if higher else i_lo
+            beyond = (thr > worst) if higher else (thr < worst)
+            if beyond:
+                out.append(
+                    f"- The default is beyond every impostor score on this set (closest impostor "
+                    f"{_score(worst)}), which is why no false accept was seen."
+                )
+    n_imp = m["impostor_pairs"]
+    if n_imp >= 30:  # 3/n approximates the 95 % upper bound only for n >= ~30
+        out.append(
+            f"- With {_n(n_imp)} impostor pairs the smallest false-accept rate this set can resolve is "
+            f"roughly {_pct(3 / n_imp)} (rule of 3). A default chosen for a lower false-match rate than "
+            "that cannot be confirmed or refuted here."
+        )
+    out.append(
+        f"- **Default unchanged.** {_n(s['counts']['identities'])} identities is far too few to move a "
+        "threshold; the service keeps its default and the unified-verify `calibration_status` stays "
+        "`placeholder` until a calibration split of a gated set is run (`docs/fusion.md`)."
+    )
+    return out
+
+
 def render_dataset(s: Dict[str, object]) -> str:
     m, c = s["metrics"], s["counts"]
     at = m["at_threshold"]
@@ -146,6 +210,8 @@ def render_dataset(s: Dict[str, object]) -> str:
     )
     lines += [
         f"| Generated | {s['generated_at']}; {env_txt} |",
+        "",
+        *threshold_sanity(s),
         "",
     ]
     return "\n".join(lines)

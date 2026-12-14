@@ -81,6 +81,15 @@ When `tests/evaluation/` produces measured FAR/FRR on the held-out test set:
 
 Until then, the unified endpoint is a working architectural seam, not a tuned matcher.
 
+## Calibration status after the preliminary runs
+
+The evaluation harness (`tests/evaluation/`) now exists and has been run on two small public sets (MMU iris, FVC2002 `DB1_B` fingerprint). Its generated block in `docs/performance.md` includes a per-modality "threshold sanity" comparison of each default threshold against the measured scores. What that changes here:
+
+- **Nothing in the fusion parameters.** The per-modality thresholds that anchor the normalisation, the `0.5/0.5` weights and the `0.5` decision threshold stay as documented above. They are not re-derived from a few identities, and the measured sets are not the kiosk's capture conditions.
+- **`calibration_status` stays `"placeholder"`.** It flips only when thresholds and weights come from the calibration split of a gated set and are reported on its separate evaluation split.
+- **Fused performance is not measured.** No public set has iris and fingerprint from the same people. Pairing people across datasets ("chimeric" subjects) is a known shortcut with known bias, and TANIK does not report it as fused performance.
+- **One observation worth carrying forward:** on the small fingerprint set, the default threshold sits well on the strict side of the EER point (numbers and intervals in the generated block). Because the normalisation maps the threshold to `0.5`, a strict fingerprint threshold also makes the fingerprint's normalised score conservative in the fused sum. A real calibration should check that trade-off explicitly instead of inheriting it.
+
 ## References
 
 - Daugman, J. — original Hamming-distance methodology for iris codes. The `~0.5` independence figure for normalised iris codes is a well-replicated empirical result from his work.

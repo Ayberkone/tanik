@@ -97,3 +97,37 @@ def test_run_args_required_without_write_doc():
         parse_args(["--modality", "iris"])
     with pytest.raises(SystemExit):
         parse_args(["--write-doc", "--modality", "iris"])
+
+
+def test_threshold_sanity_separated_default_inside_gap():
+    block = render([SEPARATED_IRIS], commit="x")
+    assert "Threshold sanity — service default 0.370" in block
+    assert "inside the gap" in block
+    assert "0.090 from the genuine side, 0.040 from the impostor side" in block
+    assert "**Default unchanged.**" in block and "`placeholder`" in block
+
+
+def test_threshold_sanity_separated_default_outside_gap():
+    s = _summary("mmu", "iris", [0.1, 0.2], [0.30, 0.45], higher=False, threshold=0.37)
+    assert "outside the gap" in render([s], commit="x")
+
+
+def test_threshold_sanity_overlap_reports_eer_tradeoff_and_resolution():
+    block = render([OVERLAP_FP], commit="x")
+    assert "The EER threshold on this set is ≈" in block
+    assert "stricter than the EER point" in block  # default 40 > EER threshold
+    assert "beyond every impostor score" in block  # max impostor 12 < 40
+    assert "can resolve" not in block  # 4 impostor pairs: rule of 3 meaningless
+
+
+def test_threshold_sanity_resolution_with_enough_impostors():
+    s = _summary("fvc", "fingerprint", [50.0] * 10, [1.0] * 100, higher=True, threshold=40.0)
+    assert "can resolve is roughly 3.00 % (rule of 3)" in render([s], commit="x")
+
+
+def test_threshold_sanity_looser_default():
+    s = _summary("fvc", "fingerprint", [5.0, 30.0, 60.0, 90.0], [1.0, 2.0, 8.0, 12.0],
+                 higher=True, threshold=3.0)
+    block = render([s], commit="x")
+    assert "looser than the EER point" in block
+    assert "beyond every impostor score" not in block
