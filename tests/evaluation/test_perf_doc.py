@@ -1,0 +1,99 @@
+"""perf_doc: the generated block of docs/performance.md, from fake summaries."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from metrics import summarize
+from perf_doc import BEGIN, END, load_summaries, render, replace_block, separation, write_doc
+from run_evaluation import main, parse_args
+
+
+def _summary(dataset, modality, genuine, impostor, *, higher, threshold, identities=4):
+    return {
+        "dataset": dataset,
+        "modality": modality,
+        "engine_version": "fake/1",
+        "generated_at": "2026-01-01T00:00:00+00:00",
+        "source_folder": "DB9_B",
+        "environment": {"python": "3.10.0", "platform": "Linux", "machine": "x86_64"},
+        "counts": {"images": 16, "images_encoded": 16, "encode_failures": 0, "subjects": identities,
+                   "identities": identities},
+        "score_range": {"genuine": [min(genuine), max(genuine)], "impostor": [min(impostor), max(impostor)]},
+        "metrics": summarize(genuine, impostor, higher_is_better=higher, threshold=threshold),
+    }
+
+
+SEPARATED_IRIS = _summary("mmu", "iris", [0.1, 0.2, 0.28], [0.41, 0.45, 0.5], higher=False, threshold=0.37)
+OVERLAP_FP = _summary("fvc", "fingerprint", [5.0, 30.0, 60.0, 90.0], [1.0, 2.0, 8.0, 12.0],
+                      higher=True, threshold=40.0)
+
+
+def test_separation_detected_both_directions():
+    assert separation(SEPARATED_IRIS) == (0.28, 0.41)
+    assert separation(OVERLAP_FP) is None
+    fp_sep = _summary("fvc", "fingerprint", [50.0, 60.0], [1.0, 9.0], higher=True, threshold=40.0)
+    assert separation(fp_sep) == (50.0, 9.0)
+
+
+def test_render_states_counts_intervals_and_preliminary():
+    block = render([SEPARATED_IRIS, OVERLAP_FP], commit="abc1234")
+    assert block.startswith(BEGIN) and block.endswith(END)
+    assert block.count("Preliminary — small public set") == 2
+    assert "rule of 3" not in block  # 3/n is meaningless below ~30 trials
+    assert "0 / 3 = 0 %" in block  # FAR / FRR cells: errors / trials
+    assert "do not overlap" in block and "0.280" in block and "0.410" in block
+    assert "FAR at FRR" in block  # only for the overlapping set
+    assert "folder `DB9_B`" in block and "abc1234" in block
+    assert "not independent" in block
+    assert "### Fused" in block and "TBD" in block
+
+
+def test_rule_of_three_shown_for_zero_errors_with_enough_trials():
+    s = _summary("mmu", "iris", [0.1] * 40, [0.5] * 100, higher=False, threshold=0.37)
+    assert "rule of 3: ≤ 3.00 %" in render([s], commit="x")  # 3 / 100 impostor pairs
+
+
+def test_unmeasured_modality_stays_tbd():
+    block = render([SEPARATED_IRIS], commit="x")
+    assert "### Fingerprint\n\nTBD — no measured run yet." in block
+
+
+def test_replace_block_is_idempotent_and_keeps_surroundings():
+    doc = f"head\n{BEGIN}\nOLDCONTENT\n{END}\ntail TBD\n"
+    block = render([SEPARATED_IRIS], commit="x")
+    once = replace_block(doc, block)
+    assert once.startswith("head\n") and once.endswith("\ntail TBD\n") and "OLDCONTENT" not in once
+    assert replace_block(once, block) == once
+    with pytest.raises(ValueError):
+        replace_block("no markers", block)
+
+
+def _results(tmp_path: Path) -> Path:
+    root = tmp_path / "results"
+    for s in (OVERLAP_FP, SEPARATED_IRIS):
+        (root / s["dataset"]).mkdir(parents=True)
+        (root / s["dataset"] / "summary.json").write_text(json.dumps(s))
+    (root / "jars").mkdir()  # non-dataset folders are ignored
+    return root
+
+
+def test_load_summaries_orders_iris_first(tmp_path):
+    assert [s["dataset"] for s in load_summaries(_results(tmp_path))] == ["mmu", "fvc"]
+
+
+def test_write_doc_cli_alone(tmp_path):
+    doc = tmp_path / "performance.md"
+    doc.write_text(f"pre\n{BEGIN}\n{END}\npost\n")
+    assert main(["--write-doc", "--out", str(_results(tmp_path)), "--doc", str(doc)]) == 0
+    text = doc.read_text()
+    assert "### Iris — MMU1 iris" in text and "### Fingerprint — FVC fingerprint" in text
+    assert text.startswith("pre\n") and text.endswith("post\n")
+
+
+def test_run_args_required_without_write_doc():
+    with pytest.raises(SystemExit):
+        parse_args(["--modality", "iris"])
+    with pytest.raises(SystemExit):
+        parse_args(["--write-doc", "--modality", "iris"])

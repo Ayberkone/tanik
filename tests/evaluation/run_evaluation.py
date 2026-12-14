@@ -1,6 +1,7 @@
 """Run the TANIK evaluation harness on one dataset and write its results.
 
-Usage (from the repo root)::
+Usage (from the repo root; add ``--write-doc`` to regenerate docs/performance.md,
+or run ``--write-doc`` alone to regenerate it from existing summaries)::
 
     PYTHONPATH=apps/inference python tests/evaluation/run_evaluation.py \\
         --modality iris --dataset mmu --path /path/to/mmu --out tests/evaluation/results
@@ -33,6 +34,8 @@ import csv
 import datetime as _dt
 import json
 import logging
+import platform
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -45,6 +48,11 @@ from metrics import summarize
 log = logging.getLogger("tanik.evaluation")
 
 DEFAULT_OUT = Path(__file__).resolve().parent / "results"
+# tests/evaluation/ -> repo root; falls back to this folder when the script is
+# run from a copy mounted elsewhere (e.g. /eval inside the Docker image).
+_HERE = Path(__file__).resolve().parent
+REPO_ROOT = _HERE.parents[1] if len(_HERE.parents) > 1 else _HERE
+DEFAULT_DOC = REPO_ROOT / "docs" / "performance.md"
 CACHE_FORMAT = 1
 
 
@@ -188,6 +196,12 @@ async def evaluate(
         "engine_version": version,
         "generated_at": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
         "protocol": "all-vs-all unordered pairs; identity = (subject, eye side | finger)",
+        "source_folder": root.name,
+        "environment": {
+            "python": platform.python_version(),
+            "platform": platform.platform(terse=True),
+            "machine": platform.machine(),
+        },
         "counts": {
             "images": len(samples),
             "images_encoded": len(enrolled),
@@ -207,9 +221,11 @@ async def evaluate(
         "metrics": None,
     }
     if genuine and impostor:
+        g, i = [s for _, s in genuine], [s for _, s in impostor]
+        summary["score_range"] = {"genuine": [min(g), max(g)], "impostor": [min(i), max(i)]}
         summary["metrics"] = summarize(
-            [s for _, s in genuine],
-            [s for _, s in impostor],
+            g,
+            i,
             higher_is_better=higher_is_better,
             threshold=threshold,
         )
@@ -223,9 +239,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="Score a biometric dataset with TANIK's engines and write FAR/FRR/EER results.",
     )
-    p.add_argument("--modality", required=True, choices=["iris", "fingerprint"])
-    p.add_argument("--dataset", required=True, choices=sorted(ADAPTERS), help="filename layout adapter")
-    p.add_argument("--path", required=True, type=Path, help="dataset folder (read-only; never copied)")
+    p.add_argument("--modality", choices=["iris", "fingerprint"])
+    p.add_argument("--dataset", choices=sorted(ADAPTERS), help="filename layout adapter")
+    p.add_argument("--path", type=Path, help="dataset folder (read-only; never copied)")
     p.add_argument("--out", type=Path, default=DEFAULT_OUT, help=f"results root (default: {DEFAULT_OUT})")
     p.add_argument(
         "--threshold",
@@ -241,13 +257,49 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="fingerprint only: folder with SourceAFIS's dependency jars (see sourceafis_deps.py); "
         "the JVM is started with them because the vendored jar is not self-contained",
     )
+    p.add_argument(
+        "--write-doc",
+        action="store_true",
+        help="rewrite the generated block of docs/performance.md from every <out>/*/summary.json "
+        "(after the run, if --modality/--dataset/--path are also given)",
+    )
+    p.add_argument("--doc", type=Path, default=DEFAULT_DOC, help=f"doc to rewrite (default: {DEFAULT_DOC})")
     p.add_argument("-v", "--verbose", action="store_true")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    run_args = (args.modality, args.dataset, args.path)
+    if any(a is None for a in run_args) and not (args.write_doc and all(a is None for a in run_args)):
+        p.error("--modality, --dataset and --path are required (or use --write-doc alone)")
+    return args
+
+
+def git_commit(repo: Path) -> str:
+    """Short HEAD SHA, marked '+dirty' when tests/evaluation has uncommitted changes."""
+    try:
+        sha = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--", "tests/evaluation"],
+            cwd=repo, capture_output=True, text=True, check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return sha + ("+dirty" if dirty else "")
+
+
+def write_doc_cmd(args: argparse.Namespace) -> int:
+    from perf_doc import write_doc
+
+    n = write_doc(args.doc, args.out, commit=git_commit(REPO_ROOT))
+    print(f"wrote {n} measured dataset(s) from {args.out} into {args.doc}")
+    return 0
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(message)s")
+    if args.modality is None:  # --write-doc alone
+        return write_doc_cmd(args)
     adapter = ADAPTERS[args.dataset]
     if adapter.modality != args.modality:
         print(f"dataset {args.dataset!r} is {adapter.modality}, not {args.modality}", file=sys.stderr)
@@ -298,6 +350,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"EER {m['eer']['eer']:.4f} at threshold {m['eer']['threshold']}"
         )
     print(f"wrote {out_dir}/summary.json and scores.csv")
+    if args.write_doc:
+        return write_doc_cmd(args)
     return 0
 
 

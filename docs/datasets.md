@@ -19,7 +19,7 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Primary source:** Multimedia University's original distribution page (historically `pesona.mmu.edu.my/~ccteo/`; intermittently available).
 - **Phase 0 is fetched from:** `https://github.com/emrealtann/IrisRecognition` (MIT-licensed) as a practical mirror of the MMU1 set. The upstream repository credits Multimedia University; TANIK does not claim the data.
 - **License / terms:** MMU is distributed for academic research. No commercial use. No redistribution from the MMU project itself — TANIK references but does not host the images.
-- **Role here:** Phase 0 teaching notebook only. Not used for FAR/FRR in any reported metric.
+- **Role here:** Phase 0 teaching notebook, and since Phase 3 `#43` the preliminary iris smoke-test set in `docs/performance.md` (generated block, labelled preliminary with N and 95 % intervals). Too small (4 identities, left eyes only) to calibrate thresholds or claim accuracy. Run: `run_evaluation.py --modality iris --dataset mmu --path <mmu folder>`, then `--write-doc`.
 
 ## Planned (access in progress)
 
