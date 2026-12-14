@@ -43,6 +43,16 @@ RUN uv pip uninstall --python /opt/venv/bin/python opencv-python \
 # into the runtime stage — no extra COPY needed for an HF cache directory.
 RUN /opt/venv/bin/python -c "import iris; iris.IRISPipeline()"
 
+# SourceAFIS runtime dependencies. The vendored sourceafis-3.18.1.jar is the
+# plain Maven artifact, not a fat jar: without jackson, fastutil & co. the JVM
+# fails on the first FingerprintTemplate. The fetcher is stdlib-only, so it runs
+# as a plain script before the package is installed; copying just this file
+# keeps the layer cached across source edits. Every jar is downloaded from Maven
+# Central (60 s timeout, 30 MB cap each) and checked against its pinned SHA-1 —
+# a mismatch fails the build. No jar besides the vendored one is committed.
+COPY apps/inference/tanik_inference/vendor/sourceafis_deps.py /build/sourceafis_deps.py
+RUN /opt/venv/bin/python /build/sourceafis_deps.py fetch /opt/sourceafis-deps
+
 # Copy the backend project and install it (NON-editable — editable installs
 # leave a .pth file pointing at the source tree, which would force us to also
 # copy the source into the runtime stage at the same path. Plain install
@@ -59,14 +69,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:${PATH}" \
     TANIK_DB_URL="sqlite:////data/tanik.db" \
-    JAVA_HOME="/usr/lib/jvm/default-java"
+    JAVA_HOME="/usr/lib/jvm/default-java" \
+    TANIK_SOURCEAFIS_DEPS_DIR="/opt/sourceafis-deps"
 
 # Runtime libs:
 #   libgomp1     — required by onnxruntime
 #   libglib2.0-0 — required by opencv-python-headless
 #   libstdc++6   — required by some onnxruntime / numpy bindings (provided by base, listed for clarity)
 #   default-jre-headless — JVM for the SourceAFIS binding (JPype loads the
-#                          vendored sourceafis-3.18.1.jar via this JRE)
+#                          vendored sourceafis-3.18.1.jar + the deps in
+#                          /opt/sourceafis-deps via this JRE)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libgomp1 libglib2.0-0 default-jre-headless \
     && rm -rf /var/lib/apt/lists/* \
@@ -78,6 +90,8 @@ WORKDIR /app
 # package and the pre-downloaded ONNX model (cached inside open-iris's
 # package directory). No source tree needs to ship to runtime.
 COPY --from=builder /opt/venv /opt/venv
+# SHA-1-checked SourceAFIS dependency jars (read-only; TANIK_SOURCEAFIS_DEPS_DIR).
+COPY --from=builder /opt/sourceafis-deps /opt/sourceafis-deps
 
 # SQLite DB lives in /data so an operator can mount a volume to persist
 # enrolled templates across container restarts. Owned by the non-root user.

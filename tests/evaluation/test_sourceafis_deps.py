@@ -15,3 +15,22 @@ def test_harness_uses_the_service_list_not_a_copy():
 
 def test_missing_reports_every_jar_in_an_empty_dir(tmp_path):
     assert len(deps.missing(tmp_path)) == len(deps.DEPS)
+
+
+def test_start_jvm_uses_the_service_classpath(tmp_path, monkeypatch):
+    """--jar-dir starts the JVM with fingerprint_engine.jvm_classpath, not a hand-built list."""
+    import sys
+    import types
+
+    from tanik_inference import fingerprint_engine
+
+    calls = []
+    fake = types.ModuleType("jpype")
+    fake.isJVMStarted = lambda: False
+    fake.startJVM = lambda **kw: calls.append(kw)
+    monkeypatch.setitem(sys.modules, "jpype", fake)
+    monkeypatch.setattr(fingerprint_engine, "jvm_classpath", lambda d: ["sourceafis.jar", str(d)])
+
+    deps.start_jvm(tmp_path)
+
+    assert calls == [{"classpath": ["sourceafis.jar", str(tmp_path)]}]

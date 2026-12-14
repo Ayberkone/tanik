@@ -2,9 +2,9 @@
 
 The pinned list, checksum checks and ``fetch`` live in the service at
 ``tanik_inference.vendor.sourceafis_deps`` (single source of truth); this module
-re-exports them and adds :func:`start_jvm`, which starts JPype's JVM with
-SourceAFIS + its dependencies before the engine is used. ``_ensure_jvm`` sees the
-running JVM and reuses it.
+re-exports them and adds :func:`start_jvm`, which starts JPype's JVM with the
+service's own classpath (``fingerprint_engine.jvm_classpath``) for a ``--jar-dir``
+other than the configured one. ``_ensure_jvm`` sees the running JVM and reuses it.
 
     python -m tanik_inference.vendor.sourceafis_deps fetch DIR   # download + verify
 """
@@ -31,7 +31,7 @@ def start_jvm(jar_dir: Path) -> None:
     """Start JPype's JVM with SourceAFIS + its dependencies (no-op if already running)."""
     import jpype
 
-    from tanik_inference.vendor import sourceafis_jar_path
+    from tanik_inference.fingerprint_engine import jvm_classpath
 
     if not jpype.isJVMStarted():
-        jpype.startJVM(classpath=[str(sourceafis_jar_path()), *classpath(jar_dir)])
+        jpype.startJVM(classpath=jvm_classpath(jar_dir))
