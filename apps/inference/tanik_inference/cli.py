@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import logging
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -36,6 +37,8 @@ from .validators import validate_image_bytes
 EXIT_MATCH = 0
 EXIT_NO_MATCH = 1
 EXIT_ERROR = 2
+
+logger = logging.getLogger(__name__)
 
 
 class CLIError(Exception):
@@ -171,6 +174,14 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _report_error(message: str, as_json: bool) -> int:
+    if as_json:
+        print(json.dumps({"error": message}))
+    else:
+        print(f"error: {message}", file=sys.stderr)
+    return EXIT_ERROR
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _build_parser().parse_args(argv)
 
@@ -183,11 +194,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             threshold=args.threshold,
         )
     except CLIError as exc:
-        if args.json:
-            print(json.dumps({"error": str(exc)}))
-        else:
-            print(f"error: {exc}", file=sys.stderr)
-        return EXIT_ERROR
+        return _report_error(str(exc), args.json)
+    except Exception as exc:  # noqa: BLE001 - any engine crash must not exit 1 ("no match")
+        # Unexpected failure (e.g. the JVM refusing to start on Java < 17, an
+        # open-iris internal error). Without this, Python would exit 1, which
+        # this CLI documents as "no match". Traceback goes to stderr via logging
+        # so stdout stays clean JSON under --json.
+        logger.error("unexpected failure during match", exc_info=True)
+        return _report_error(f"unexpected {type(exc).__name__}: {exc}", args.json)
 
     if args.json:
         print(json.dumps({"image_a": str(args.image_a), "image_b": str(args.image_b), **result}))

@@ -80,6 +80,31 @@ def test_non_image_rejected_by_magic_bytes(capsys, tmp_path, iris_fixtures):
     assert "error" in json.loads(out)
 
 
+@pytest.mark.parametrize("as_json", [False, True])
+def test_unexpected_engine_exception_exits_error_not_no_match(
+    capsys, monkeypatch, iris_fixtures, as_json
+):
+    """An engine crash (not a CLIError) must exit 2, never 1 ("no match")."""
+    from tanik_inference import iris_engine
+
+    async def boom(*_a, **_k):
+        raise RuntimeError("JVM failed to start")
+
+    monkeypatch.setattr(iris_engine, "encode", boom)
+    argv = ["match"] + (["--json"] if as_json else []) + [
+        str(iris_fixtures["subject_1_a"]), str(iris_fixtures["subject_1_b"]),
+    ]
+    code, out, err = _run(capsys, *argv)
+    assert code == cli.EXIT_ERROR
+    if as_json:
+        body = json.loads(out)  # stdout stays valid JSON; traceback is on stderr
+        assert "RuntimeError" in body["error"]
+        assert "matched" not in body
+    else:
+        assert "error: unexpected RuntimeError: JVM failed to start" in err
+        assert "NO MATCH" not in out
+
+
 def test_module_entrypoint_runs(tmp_path):
     """`python -m tanik_inference.cli` works as a process (exit code wiring)."""
     proc = subprocess.run(
