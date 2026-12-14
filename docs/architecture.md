@@ -319,7 +319,7 @@ docs/
 ├── nd-iris-0405-access.md           ND-IRIS-0405 access — institutional-wall documented; honest-ask in flight
 ├── casia-iris-access.md             CASIA-Iris fallback access guide
 ├── fusion.md                        fusion methodology + placeholder calibration ★ Phase 3
-├── performance.md                   skeleton — auto-written by Phase 3 #43
+├── performance.md                   preliminary FAR/FRR — auto-written by tests/evaluation/ (#43)
 ├── threat-model.md                  Phase 4 prep — working draft
 ├── privacy.md                       Phase 4 prep — KVKK + GDPR posture
 ├── pad.md                           Phase 4 prep — PAD plan skeleton

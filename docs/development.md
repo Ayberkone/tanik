@@ -59,7 +59,7 @@ All optional, prefixed `TANIK_`:
 
 #### Phase 3 fusion (unified `/api/v1/verify`)
 
-These knobs control score normalisation and weighted-sum fusion. **All defaults are placeholders** — they're chosen so the unified endpoint runs end-to-end, not tuned. See `docs/fusion.md` for the methodology and `docs/performance.md` (skeleton) for where calibrated values will land.
+These knobs control score normalisation and weighted-sum fusion. **All defaults are placeholders** — they're chosen so the unified endpoint runs end-to-end, not tuned. See `docs/fusion.md` for the methodology and `docs/performance.md` (preliminary results from small public sets; calibrated values land there once a proper calibration set is available) for the measured numbers.
 
 | var | default | meaning |
 |---|---|---|

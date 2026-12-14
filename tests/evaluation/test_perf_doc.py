@@ -155,3 +155,19 @@ def test_labelled_subjects_still_counted():
     block = render([SEPARATED_IRIS], commit="x")
     assert "not labelled" not in block
     assert "two fingers of one person" not in block
+
+
+def test_docs_do_not_call_generated_performance_doc_a_skeleton():
+    """R3: once performance.md carries the generated block, no doc under docs/
+    may still describe it as a skeleton / all-TBD (CLAUDE.md: update docs whose
+    claim a change invalidates). Historical logs (CHANGELOG, ROADMAP) are out of scope."""
+    repo = Path(__file__).resolve().parents[2]
+    perf = repo / "docs" / "performance.md"
+    assert BEGIN in perf.read_text(encoding="utf-8")
+    stale = []
+    for md in sorted((repo / "docs").rglob("*.md")):
+        for n, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
+            low = line.lower()
+            if "performance.md" in low and ("skeleton" in low or "every cell is `tbd`" in low):
+                stale.append(f"{md.relative_to(repo)}:{n}")
+    assert not stale, f"stale performance.md description: {stale}"

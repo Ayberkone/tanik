@@ -21,7 +21,7 @@ For the project as a whole, start with the root [`README.md`](../README.md), the
 | Doc | What it's for |
 |---|---|
 | [`fusion.md`](fusion.md) | Score-normalisation + weighted-sum fusion methodology + the explicit calibration-placeholder caveat |
-| [`performance.md`](performance.md) | **Skeleton** for FAR/FRR/ROC reporting; every cell is `TBD`; will be machine-written by `tests/evaluation/` (`#43`) once dataset acquisition (`#11`) lands |
+| [`performance.md`](performance.md) | FAR/FRR report, machine-written by `tests/evaluation/run_evaluation.py --write-doc` (`#43`). **Preliminary**: holds results from small public sets (MMU iris, FVC2002 DB1_B fingerprint) with sample sizes and 95 % intervals; the gated-set sections (`#11`) and fused numbers still read `TBD` |
 | [`polyu-iris-access.md`](polyu-iris-access.md) | **Primary** Phase 3 iris-dataset access guide — PolyU Cross-Spectral; web-form application; comparison table of all five candidate iris datasets considered |
 | [`nd-iris-0405-access.md`](nd-iris-0405-access.md) | Phase 3 iris-dataset access guide — ND-IRIS-0405; **refused 2026-07-17**; preserved as reference if an institutional sponsor appears |
 | [`casia-iris-access.md`](casia-iris-access.md) | Phase 3 iris-dataset access guide — CASIA-Iris; fallback path; site intermittently unreachable so kept ready, not active |
