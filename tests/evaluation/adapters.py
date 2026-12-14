@@ -22,6 +22,25 @@ fvc
     folder is named like ``DB1_B`` the folder name is prefixed to the finger
     id, so pointing the harness at a folder holding several DBs does not merge
     finger 101 of DB1 with finger 101 of DB2.
+polyu
+    PolyU Cross-Spectral Iris (gated; access pending). The exact file names of
+    the delivered archive are not known until access is granted, so the
+    adapter accepts two plain layouts and documents them in
+    ``docs/datasets.md``: ``<subject>_<L|R>_<capture>.<ext>`` anywhere under
+    the folder (``-`` also accepted as separator), or
+    ``<subject>/<L|R|left|right>/<capture>.<ext>``. If one of the three
+    folders above the file is named ``VIS``/``visible`` the file is skipped:
+    open-iris is trained on NIR images, so the default run is NIR only and a
+    cross-spectral run is a separate, later evaluation. ``NIR`` folders are
+    accepted.
+casia
+    CASIA-Iris (gated; not yet requested). CASIA-IrisV4 names
+    ``S<subset><subject><L|R><capture>.jpg`` (e.g. ``S1001L01.jpg``, subset 1
+    = Interval, 2 = Lamp, 5 = Thousand); the subset digit is part of the
+    identity so subsets never merge. CASIA-IrisV1 names
+    ``<eye-class>_<session>_<capture>.bmp`` (e.g. ``001_1_1.bmp``) carry no
+    eye side: each class is one eye, encoded as ``"left"`` like the
+    Worldcoin fixtures.
 """
 
 from __future__ import annotations
@@ -96,6 +115,58 @@ def fvc_rule(path: Path) -> Optional[Sample]:
     return Sample(path=path, subject=subject, instance="finger")
 
 
+# --- PolyU Cross-Spectral Iris ----------------------------------------------
+
+_POLYU_STEM = re.compile(r"^(?P<subject>\d+)[_-](?P<eye>[LR])[_-](?P<capture>\d+)$", re.IGNORECASE)
+_POLYU_EYE_DIR = {"l": "left", "r": "right", "left": "left", "right": "right"}
+_VISIBLE_DIRS = {"vis", "visible"}
+
+
+def polyu_rule(path: Path) -> Optional[Sample]:
+    if any(part.lower() in _VISIBLE_DIRS for part in path.parts[-4:-1]):
+        return None
+    m = _POLYU_STEM.match(path.stem)
+    if m is not None:
+        subject, eye = m.group("subject"), _EYE[m.group("eye").lower()]
+    else:
+        eye = _POLYU_EYE_DIR.get(path.parent.name.lower())
+        subject = path.parent.parent.name
+        if eye is None or not subject.isdigit() or not path.stem.isdigit():
+            return None
+    subject = subject.lstrip("0") or "0"  # "007" and "7" are the same subject
+    return Sample(
+        path=path,
+        subject=subject,
+        instance=eye,
+        encode_kwargs=(("eye_side", eye), ("image_id", path.stem)),
+    )
+
+
+# --- CASIA-Iris --------------------------------------------------------------
+
+_CASIA_V4 = re.compile(r"^S(?P<subset>\d)(?P<subject>\d{3,4})(?P<eye>[LR])(?P<capture>\d{2})$", re.IGNORECASE)
+_CASIA_V1 = re.compile(r"^(?P<eye_class>\d{3})_(?P<session>\d)_(?P<capture>\d)$")
+
+
+def casia_rule(path: Path) -> Optional[Sample]:
+    m = _CASIA_V4.match(path.stem)
+    if m is not None:
+        subject = f"S{m.group('subset')}:{m.group('subject')}"
+        eye = _EYE[m.group("eye").lower()]
+    else:
+        m = _CASIA_V1.match(path.stem)
+        if m is None:
+            return None
+        subject = f"V1:{m.group('eye_class')}"
+        eye = "left"  # V1 has no eye-side label; one class = one eye
+    return Sample(
+        path=path,
+        subject=subject,
+        instance=eye,
+        encode_kwargs=(("eye_side", eye), ("image_id", path.stem)),
+    )
+
+
 # --- registry ----------------------------------------------------------------
 
 
@@ -111,4 +182,6 @@ ADAPTERS: Dict[str, Adapter] = {
     "mmu": Adapter("mmu", "iris", mmu_rule, (".bmp",)),
     "worldcoin": Adapter("worldcoin", "iris", worldcoin_rule, (".png",)),
     "fvc": Adapter("fvc", "fingerprint", fvc_rule, (".tif", ".tiff", ".bmp", ".png")),
+    "polyu": Adapter("polyu", "iris", polyu_rule, (".bmp", ".jpg", ".jpeg", ".png", ".tif", ".tiff")),
+    "casia": Adapter("casia", "iris", casia_rule, (".jpg", ".jpeg", ".bmp")),
 }

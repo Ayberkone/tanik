@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from adapters import ADAPTERS, fvc_rule, mmu_rule, worldcoin_rule
+from adapters import ADAPTERS, casia_rule, fvc_rule, mmu_rule, polyu_rule, worldcoin_rule
 from harness import build_pairs, collect_samples
 
 
@@ -77,3 +77,65 @@ def test_adapter_fvc_db_b_layout(tmp_path):
 def test_adapter_fvc_without_db_folder_uses_bare_finger_id():
     s = fvc_rule(Path("/data/fvc/105_7.tif"))
     assert s is not None and s.subject == "105" and s.encode_kwargs == ()
+
+
+# --- gated sets: layout only, so access is one command when it arrives -------
+
+
+def test_adapter_polyu_flat_names_nir_only(tmp_path):
+    _touch(
+        tmp_path,
+        "NIR/001_L_01.bmp", "NIR/001_L_02.bmp", "NIR/001_R_01.bmp", "NIR/2-l-1.jpg",
+        "VIS/001_L_01.bmp", "visible/002_L_01.bmp",  # visible light: skipped
+        "NIR/notes.txt", "NIR/001_L.bmp", "NIR/001_X_01.bmp",
+    )
+    a = ADAPTERS["polyu"]
+    samples = collect_samples(tmp_path, a.rule, a.extensions)
+    assert sorted((s.subject, s.instance) for s in samples) == [
+        ("1", "left"), ("1", "left"), ("1", "right"), ("2", "left"),
+    ]
+    assert all("NIR" in s.path.parts for s in samples)
+    gen, imp = build_pairs(samples)
+    assert (len(gen), len(imp)) == (1, 5)  # L01-L02 only; 1L vs 1R is impostor
+    assert a.modality == "iris"
+
+
+def test_adapter_polyu_nested_subject_eye_folders(tmp_path):
+    _touch(tmp_path, "007/L/1.bmp", "007/left/2.bmp", "7/R/1.bmp", "abc/L/1.bmp", "007/X/1.bmp", "007/L/a.bmp")
+    samples = collect_samples(tmp_path, polyu_rule, (".bmp",))
+    assert sorted((s.subject, s.instance) for s in samples) == [
+        ("7", "left"), ("7", "left"), ("7", "right"),  # "007" and "7" merge
+    ]
+    assert {dict(s.encode_kwargs)["eye_side"] for s in samples} == {"left", "right"}
+
+
+def test_adapter_polyu_skips_nested_visible_folder():
+    assert polyu_rule(Path("/d/VIS/007/L/1.bmp")) is None
+    assert polyu_rule(Path("/d/NIR/007/L/1.bmp")) is not None
+
+
+def test_adapter_casia_v4_subsets_do_not_merge(tmp_path):
+    _touch(
+        tmp_path,
+        "CASIA-Iris-Interval/001/L/S1001L01.jpg", "CASIA-Iris-Interval/001/L/S1001L02.jpg",
+        "CASIA-Iris-Interval/001/R/S1001R01.jpg",
+        "CASIA-Iris-Lamp/001/L/S2001L01.jpg",  # subject 001 of Lamp is not Interval's
+        "CASIA-Iris-Thousand/000/L/S5000L00.jpg",
+        "CASIA-Iris-Interval/001/L/S1001L01.txt", "CASIA-Iris-Interval/001/L/thumb.jpg",
+    )
+    a = ADAPTERS["casia"]
+    samples = collect_samples(tmp_path, a.rule, a.extensions)
+    assert sorted(s.identity for s in samples) == [
+        ("S1:001", "left"), ("S1:001", "left"), ("S1:001", "right"),
+        ("S2:001", "left"), ("S5:000", "left"),
+    ]
+    gen, imp = build_pairs(samples)
+    assert (len(gen), len(imp)) == (1, 9)
+    assert a.modality == "iris"
+
+
+def test_adapter_casia_v1_names_one_class_per_eye():
+    s = casia_rule(Path("/d/CASIA-IrisV1/001/1/001_1_2.bmp"))
+    assert s is not None and s.identity == ("V1:001", "left")
+    assert casia_rule(Path("/d/001_1.bmp")) is None
+    assert casia_rule(Path("/d/S1001X01.jpg")) is None

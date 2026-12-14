@@ -31,6 +31,11 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Delivery:** Direct link from PolyU after approval.
 - **Storage:** outside the repo (suggested `~/datasets/polyu-cross-spectral/`); never committed.
 - **License terms:** non-commercial research only; no redistribution; cite Ramaiah & Kumar 2017 in any publication using the dataset.
+- **Harness plug-in (ready, untested on real files):** `--dataset polyu`. The exact file names of the delivered archive are unknown until access is granted, so the adapter accepts two plain layouts; if the archive uses neither, rename/symlink into one of them (or extend `polyu_rule` in `tests/evaluation/adapters.py`) — files that match neither are skipped, so check the image count in `summary.json` against the expected total.
+  - flat: `<subject>_<L|R>_<capture>.<ext>` anywhere under the folder (`-` also works as the separator), e.g. `NIR/001_L_01.bmp`;
+  - nested: `<subject>/<L|R|left|right>/<capture>.<ext>`, e.g. `007/L/1.bmp`.
+  - Leading zeros in the subject id are ignored. Files under a `VIS`/`visible` folder are skipped: open-iris is trained on NIR images, so the first run is NIR only; a cross-spectral (VIS vs NIR) run is a separate evaluation.
+  - Command: `PYTHONPATH=apps/inference .venv/bin/python tests/evaluation/run_evaluation.py --modality iris --dataset polyu --path ~/datasets/polyu-cross-spectral --out tests/evaluation/results`, then `--write-doc`. All-vs-all on the full set is about 78.6 million pairs (12,540 images), which at the roughly 5 ms per pair seen on the MMU run (0.6 s for 120 pairs) would take days and make the JSON score cache very large; for a first pass use `--limit` or point `--path` at a subject subset, and report that subset size.
 
 ### ND-IRIS-0405 (University of Notre Dame — superseded as primary)
 
@@ -45,6 +50,10 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 
 - **Status:** Not yet requested. Site (`biometrics.idealtest.org`) intermittently unreachable from multiple networks during 2026-04-26 testing. Outreach draft ready (`docs/outreach/casia-iris-request.md`); send if/when site becomes reachable and PolyU has not delivered.
 - **Access:** Formal request via CASIA's biometrics group.
+- **Harness plug-in (ready, untested on real files):** `--dataset casia`. Expected names:
+  - CASIA-IrisV4: `S<subset><subject><L|R><capture>.jpg`, e.g. `CASIA-Iris-Interval/001/L/S1001L01.jpg` (subset 1 = Interval, 2 = Lamp, 5 = Thousand). The subset digit is part of the identity, so subject 001 of Lamp never merges with subject 001 of Interval; point `--path` at one subset folder to evaluate it alone.
+  - CASIA-IrisV1: `<eye-class>_<session>_<capture>.bmp`, e.g. `001_1_2.bmp`. V1 has no eye-side label: each class is one eye, encoded as `left` (same choice as the Worldcoin fixtures). V1's pupils were manually edited by its makers, which makes segmentation unrealistically easy — do not use V1 numbers as an accuracy claim.
+  - Command: `... run_evaluation.py --modality iris --dataset casia --path <subset folder> --out tests/evaluation/results`, then `--write-doc`. Names that match neither pattern are skipped; check the image count in `summary.json`.
 
 ### UBIRIS.v2 (University of Beira Interior) — fallback
 
