@@ -67,12 +67,14 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Role here:** Phase 2 binding + discrimination tests for the SourceAFIS / JPype engine. The `tests/conftest.py` `fingerprint_bytes` fixture downloads these into a gitignored cache (`tests/fixtures/_cache/`) on first run, mirroring the iris-fixture pattern. They are **not redistributed via this repository**.
 - **Out of scope here:** MINEX validation has no within-finger pairs, so Phase 3 evaluation cannot use it for genuine-vs-impostor scoring. That dataset (FVC-style or similar with multiple impressions per finger) is captured in `BACKLOG.md` as the dataset gap to close before Phase 3.
 
-## Planned (access in progress) — fingerprint
+### FVC2002 DB1_B (Phase 3 evaluation — fingerprint)
 
-### FVC2002 / FVC2004 DB1_B (free subsets)
-
-- **Composition (typical):** 80 fingerprint images per database in the "B" subset (10 fingers × 8 impressions). Multiple impressions per finger is the property MINEX III lacks and is what makes FVC-style data the right choice for genuine-vs-impostor scoring.
-- **Status:** noted as the natural Phase 3 candidate for genuine/impostor pairs. The competition's "B" subsets are widely treated as freely usable for academic research; the FVC website is no longer authoritative, so any use must verify the licence wording at acquisition time. Not vendored, not yet referenced in tests. BACKLOG-tracked.
+- **Composition used:** FVC2002 Database 1, set "B": 80 images = 10 fingers (ids 101–110) × 8 impressions (`<finger>_<impression>.tif`), optical sensor, 388×374 px at 500 dpi (Maio et al. 2002). All 80 encode with SourceAFIS 3.18.1. All-vs-all gives 280 genuine and 2,880 impostor pairs — a small set; the numbers it produces are preliminary and say so in `docs/performance.md`.
+- **Primary source:** FVC2002 download page, <http://bias.csr.unibo.it/fvc2002/download.asp> → `Downloads/DB1_B.zip` (4,723,862 bytes, fetched 2026-12-14). Direct download: no registration, form, login or licence click-through. The same page offers DB2_B–DB4_B, and the FVC2000 and FVC2004 pages offer their own `DB*_B` sets the same way.
+- **License / terms — exact wording, as checked 2026-12-14:** the download page carries **no licence text**. Its only terms-like wording is the footer "© 2001-2002 BioLab - University of Bologna" and the note that "The full FVC2000, FVC2002 and FVC2004 databases are available with the: Handbook of Fingerprint Recognition (Third Edition) D. Maltoni, D. Maio, A. K. Jain, J. Feng Springer, 2022." TANIK therefore treats the B sets as copyrighted research data offered for free download: used locally for evaluation only, **never redistributed** (not committed, not mirrored, not packaged), and credited. If BioLab publishes stricter terms, this entry and the evaluation follow them.
+- **Citation:** D. Maio, D. Maltoni, R. Cappelli, J. L. Wayman, A. K. Jain, "FVC2002: Second Fingerprint Verification Competition", *Proc. 16th ICPR*, 2002, vol. 3, pp. 811–814.
+- **Where it lives:** outside the repo, e.g. `notebooks/data/fvc2002/DB1_B/` (gitignored). Scored with `tests/evaluation/run_evaluation.py --modality fingerprint --dataset fvc --path <DB1_B folder> --jar-dir <jars>`, run inside the inference Docker image (the host has no Java 17); `--jar-dir` points at SourceAFIS's dependency jars fetched by `tests/evaluation/sourceafis_deps.py` (the vendored jar is not self-contained).
+- **Not used:** FVC A sets (the full databases) — they ship with the Springer handbook, not as a free download.
 
 ## Planned (access in progress) — PAD (Phase 4)
 

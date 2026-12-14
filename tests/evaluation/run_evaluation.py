@@ -234,6 +234,13 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         help="decision threshold (default: the service's TANIK_*_MATCH_THRESHOLD setting)",
     )
     p.add_argument("--limit", type=int, default=None, help="use only the first N images (smoke runs)")
+    p.add_argument(
+        "--jar-dir",
+        type=Path,
+        default=None,
+        help="fingerprint only: folder with SourceAFIS's dependency jars (see sourceafis_deps.py); "
+        "the JVM is started with them because the vendored jar is not self-contained",
+    )
     p.add_argument("-v", "--verbose", action="store_true")
     return p.parse_args(argv)
 
@@ -262,6 +269,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_dir = args.out / args.dataset
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if args.modality == "fingerprint" and args.jar_dir is not None:
+        from sourceafis_deps import start_jvm
+
+        start_jvm(args.jar_dir.resolve())
     engine = load_engine(args.modality)
     summary = asyncio.run(
         evaluate(
