@@ -17,7 +17,10 @@ function VerifyInner() {
   const store = useCaptureStore()
 
   useEffect(() => {
-    if (store.state === 'IDLE') store.startCapture('verify')
+    // Read the live state, not this render's snapshot: arriving by client-side
+    // navigation (e.g. "Verify this subject"), the snapshot still holds the
+    // previous page's SUCCESS even though its unmount has already reset to IDLE.
+    if (useCaptureStore.getState().state === 'IDLE') store.startCapture('verify')
     return () => {
       store.reset()
     }
@@ -83,7 +86,6 @@ function VerifyInner() {
 
           <IrisForm
             onImage={(blob) => store.imageReady(blob)}
-            onError={(msg) => store.failed({ code: 'NETWORK', message: msg, request_id: null })}
             preview={store.imageBlob}
             disabled={inFlight}
           />

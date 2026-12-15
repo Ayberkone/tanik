@@ -10,8 +10,6 @@ export type IrisFormSource = 'camera' | 'file'
 export type IrisFormProps = {
   /** Called once with the chosen image bytes (PNG from camera, original from file). */
   onImage: (blob: Blob) => void
-  /** Called when an active source surfaces an error (camera permission denied, etc.). */
-  onError?: (message: string) => void
   /** Currently-selected image — if set, shown as a preview thumb. */
   preview: Blob | null
   /** Disables interaction (during upload / processing). */
@@ -24,22 +22,24 @@ export type IrisFormProps = {
  * Lets the operator switch between live webcam capture and file upload
  * without duplicating the toggle, the preview pane, or the error wiring.
  *
- * Callback props (`onImage`, `onError`) live in refs so this component's
+ * Camera errors (permission denied, no device, no getUserMedia) stay local to
+ * the Camera tab: they are a property of one source, not a failed capture, so
+ * they must not move the page's capture store to FAILED. Doing that left the
+ * Upload tab unable to submit for anyone who blocked or lacked a camera.
+ *
+ * The `onImage` callback lives in a ref so this component's
  * children — particularly `WebcamCapture` — never see callback identity
  * churn from parent re-renders. Without this, typing in a sibling input
  * tears down the camera stream every keystroke. See WebcamCapture docstring.
  */
-export function IrisForm({ onImage, onError, preview, disabled, className }: IrisFormProps) {
+export function IrisForm({ onImage, preview, disabled, className }: IrisFormProps) {
   const [source, setSource] = useState<IrisFormSource>('camera')
+  const [cameraFailed, setCameraFailed] = useState(false)
 
   const onImageRef = useRef(onImage)
-  const onErrorRef = useRef(onError)
   useEffect(() => {
     onImageRef.current = onImage
   }, [onImage])
-  useEffect(() => {
-    onErrorRef.current = onError
-  }, [onError])
 
   // Object URL is derived from the upstream blob — useMemo so we don't
   // store it in state (avoids setState-in-effect). Cleanup effect revokes
@@ -58,8 +58,10 @@ export function IrisForm({ onImage, onError, preview, disabled, className }: Iri
     onImageRef.current(blob)
   }, [])
 
-  const handleCameraError = useCallback((msg: string) => {
-    onErrorRef.current?.(msg)
+  // WebcamCapture already shows the reason inside its frame; here we only
+  // point the user at the other source.
+  const handleCameraError = useCallback(() => {
+    setCameraFailed(true)
   }, [])
 
   const handleFile = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,7 +102,23 @@ export function IrisForm({ onImage, onError, preview, disabled, className }: Iri
       </div>
 
       {source === 'camera' ? (
-        <WebcamCapture onCapture={handleCapture} onError={handleCameraError} />
+        <>
+          <WebcamCapture onCapture={handleCapture} onError={handleCameraError} />
+          {cameraFailed && (
+            <p className="text-xs text-muted-foreground">
+              No camera? Use{' '}
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => setSource('file')}
+                className="font-medium underline underline-offset-2"
+              >
+                Upload file
+              </button>{' '}
+              instead.
+            </p>
+          )}
+        </>
       ) : (
         <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted px-6 py-12 text-sm text-muted-foreground hover:bg-muted/70">
           <span>Drop an iris image here, or click to browse</span>

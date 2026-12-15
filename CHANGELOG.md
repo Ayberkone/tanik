@@ -53,6 +53,12 @@ Nothing yet since `v0.1.0`.
 
 - The employer briefing and the talk deck moved out of the public tree (into a gitignored `docs/private/`); the docs index, README tree and architecture tree no longer list them. Docs that addressed one specific company now address biometrics engineers in general.
 
+### Fixed — iris upload blocked without a camera; verify link dead after enrol (2026-12-15)
+
+- Blocking the camera prompt, or having no camera, left the iris Enroll/Verify button disabled even after uploading a file, because the camera error moved the page's capture store to FAILED (only in production builds; dev mode threw instead, so e2e missed it). Camera errors now stay inside the Camera tab, with a "No camera? Use Upload file" hint (`components/iris-form.tsx`).
+- "Verify this subject" after an enrolment (iris and fingerprint) opened a verify page that could never submit: the mount effect read the render-time store snapshot (the enrol page's SUCCESS) and skipped `startCapture`. It now reads the live state.
+- Tests: `tests/e2e/camera-unavailable.spec.ts` (3) and `tests/e2e/enroll-then-verify.spec.ts` (2), each shown failing with its fix reverted; checked by hand in Google Chrome against the Docker demo (camera blocked, no camera, granted). e2e 23/23.
+
 ### Fixed — fingerprint CLI hung after printing (2026-12-15)
 
 - `python -m tanik_inference.cli match --modality fingerprint …` printed the right decision and then never exited. The JVM was started on an `asyncio.to_thread` worker, and JPype's exit hook (`DestroyJavaVM` from the main thread) then waits forever. The CLI now starts the JVM on the main thread first (`fingerprint_engine.start_jvm()`). New subprocess test with a timeout: it fails (times out) without the fix.

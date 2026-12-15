@@ -15,7 +15,10 @@ export default function FingerprintEnrollPage() {
   const [fingerPosition, setFingerPosition] = useState<FingerPosition>('right_index')
 
   useEffect(() => {
-    if (store.state === 'IDLE') store.startCapture('enroll')
+    // Read the live state, not this render's snapshot: arriving by client-side
+    // navigation (e.g. "Verify this subject"), the snapshot still holds the
+    // previous page's SUCCESS even though its unmount has already reset to IDLE.
+    if (useCaptureStore.getState().state === 'IDLE') store.startCapture('enroll')
     return () => {
       store.reset()
     }
