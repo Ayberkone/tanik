@@ -20,7 +20,7 @@ Three modality choices were on the table at the start of the project:
 
 | Modality | Pros | Cons | Decision |
 |---|---|---|---|
-| **Iris** | Highest accuracy of any non-DNA modality (1 in millions FAR achievable); textural detail is essentially identity-level entropy; well-studied since Daugman 1993 | Needs decent capture conditions; webcam captures are weaker than NIR captures | ✅ **Primary modality** — this is the modality biometric engineers respect most |
+| **Iris** | Very low false match rates are achievable (Daugman 2006: 1 in 1 million at Hamming distance 0.317 over 200 billion NIR impostor comparisons, with Daugman's algorithm on border-control cameras, not a webcam); textural detail is essentially identity-level entropy; well-studied since Daugman 1993 | Needs decent capture conditions; webcam captures are weaker than NIR captures | ✅ **Primary modality** — this is the modality biometric engineers respect most |
 | **Fingerprint** | Massive deployment history; well-defined ISO standards (19794-2 templates, ANSI/NIST-ITL); huge ecosystem of test data (FVC, NIST SD27, MINEX) | Requires a reader for serious accuracy; smartphone capture is a different threat model | ✅ **Second modality** — adds independent evidence; well-supported by SourceAFIS |
 | **Face** | Cheap; everyone has it; ubiquitous on phones | Highest false-accept rate of mainstream biometrics; severe presentation-attack surface (printed photos, screen replays, deepfakes); regulatory scrutiny in EU + Turkey | ❌ **Deliberately out of scope.** Adding face would dilute the credibility pitch — the goal is "serious biometrics," not "another face-recognition demo" |
 
