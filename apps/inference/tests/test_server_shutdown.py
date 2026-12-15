@@ -12,29 +12,45 @@ a real process (TestClient never reaches signal handling or interpreter exit):
    ``DestroyJavaVM`` hangs at exit when the JVM was started on a now-dead
    worker thread (the CLI hit this; see ``fingerprint_engine.start_jvm``). The
    deadline below fails the test if the server ever stops exiting.
+
+The test always runs. With JPype, a JVM and the SourceAFIS jars present (CI,
+Docker) the enrol must succeed (201), so the JVM really starts in the server.
+Without them (e.g. a local venv lacking JPype1) the fingerprint request fails
+and the test still checks the server shuts down gracefully afterwards.
 """
 
+import importlib.util
 import io
 import os
+import shutil
 import signal
 import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
+import numpy as np
 import pytest
+from PIL import Image
 
-jpype = pytest.importorskip("jpype")
+from tanik_inference import fingerprint_engine
 
-from tanik_inference import fingerprint_engine  # noqa: E402
 
-try:
-    fingerprint_engine.jvm_classpath()
-except FileNotFoundError as exc:  # pragma: no cover - depends on fetched jars
-    pytest.skip(f"SourceAFIS jars not fetched: {exc}", allow_module_level=True)
+def _jvm_stack_available() -> bool:
+    if importlib.util.find_spec("jpype") is None or shutil.which("java") is None:
+        return False
+    try:
+        fingerprint_engine.jvm_classpath()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+JVM_AVAILABLE = _jvm_stack_available()
 
 APP_DIR = Path(__file__).resolve().parents[1]
 EXIT_DEADLINE_S = 15
@@ -70,8 +86,18 @@ def _wait_healthy(base: str, proc: subprocess.Popen, timeout_s: float = 60) -> N
     raise AssertionError("server did not become healthy")
 
 
+def _probe_image(request) -> bytes:
+    if JVM_AVAILABLE:
+        return request.getfixturevalue("fingerprint_bytes")["subject_a001_right_index"]
+    # No JVM stack: the request fails before decoding, so any PNG will do and
+    # the MINEX download is not needed.
+    buf = io.BytesIO()
+    Image.fromarray(np.zeros((64, 64), dtype=np.uint8)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
 @pytest.mark.parametrize("sig", [signal.SIGTERM, signal.SIGINT], ids=["SIGTERM", "SIGINT"])
-def test_server_shuts_down_gracefully_after_fingerprint_request(sig, fingerprint_bytes, tmp_path):
+def test_server_shuts_down_gracefully_after_fingerprint_request(sig, request, tmp_path):
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
     env = {**os.environ, "TANIK_DB_URL": "sqlite:///:memory:", "PYTHONPATH": str(APP_DIR)}
@@ -84,13 +110,20 @@ def test_server_shuts_down_gracefully_after_fingerprint_request(sig, fingerprint
         )
     try:
         _wait_healthy(base, proc)
-        body, ctype = _multipart(fingerprint_bytes["subject_a001_right_index"])
+        body, ctype = _multipart(_probe_image(request))
         req = urllib.request.Request(
             f"{base}/api/v1/fingerprint/enroll", data=body,
             headers={"Content-Type": ctype}, method="POST",
         )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            assert resp.status == 201
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                status = resp.status
+        except urllib.error.HTTPError as exc:
+            status = exc.code
+        if JVM_AVAILABLE:
+            assert status == 201, f"fingerprint enrol failed with {status}"
+        else:
+            assert proc.poll() is None, "server died on a fingerprint request without a JVM"
 
         proc.send_signal(sig)
         try:
