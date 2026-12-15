@@ -62,7 +62,12 @@ def _ensure_jvm() -> None:
         # Use JPype's default conversion settings (don't pin convertStrings —
         # the flag's default has flipped between releases and pinning has
         # caused subtle Java-string handling drift in the past).
-        jpype.startJVM(classpath=classpath)
+        # -Xrs: HotSpot otherwise installs its own SIGTERM/SIGINT/SIGHUP
+        # handlers, and the first signal after the JVM starts kills the process
+        # outright (exit 143/130), skipping uvicorn's graceful shutdown, so
+        # in-flight requests are dropped on `docker compose down`. With -Xrs the
+        # signals stay with Python. Covered by tests/test_server_shutdown.py.
+        jpype.startJVM("-Xrs", classpath=classpath)
     _jvm_started = True
 
 

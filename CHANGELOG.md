@@ -64,6 +64,12 @@ Nothing yet since `v0.1.0`.
 - `python -m tanik_inference.cli match --modality fingerprint …` printed the right decision and then never exited. The JVM was started on an `asyncio.to_thread` worker, and JPype's exit hook (`DestroyJavaVM` from the main thread) then waits forever. The CLI now starts the JVM on the main thread first (`fingerprint_engine.start_jvm()`). New subprocess test with a timeout: it fails (times out) without the fix.
 - README: the fingerprint CLI line also needs the SourceAFIS dependency jars (`python -m tanik_inference.vendor.sourceafis_deps fetch`), not only Java 17.
 
+### Fixed — inference server skipped graceful shutdown after a fingerprint request (2026-12-15)
+
+- Once a fingerprint request had started the JVM, its signal handlers took over: `docker compose down` (SIGTERM) or Ctrl-C killed the server at once (exit 143/130) instead of letting uvicorn finish in-flight requests. The JVM now starts with `-Xrs`, so signals stay with Python (`fingerprint_engine._ensure_jvm`).
+- The suspected server exit hang (BACKLOG, same root as the CLI hang above) was checked and does not happen in the server; evidence is in BACKLOG, item closed.
+- Test: `tests/test_server_shutdown.py` (SIGTERM and SIGINT against a real uvicorn process, 15 s exit deadline); both cases fail with `-Xrs` removed.
+
 ### Fixed — client first impression (2026-12-15)
 
 - The UI rendered in the browser's serif fallback: `globals.css` defined `--font-sans: var(--font-sans)` (a self-reference, so invalid). It now points at the Geist variable `--font-geist-sans`.
