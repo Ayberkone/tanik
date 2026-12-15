@@ -35,6 +35,7 @@ Nothing yet since `v0.1.0`.
 - **`tanik_inference/cli.py`** — offline `match` command for iris and fingerprint; unexpected engine errors exit 2 rather than looking like a non-match.
 - **`scripts/fetch-samples.sh`** (`make samples`) — idempotent, time-boxed downloads; NIST raw `.gray` prints transcoded to PNG with the Python standard library.
 - **`scripts/demo.sh`** (`make demo` / `make down`) — compose up with a bounded health wait.
+- **`npm run test:live`** (client) — Playwright in installed Google Chrome against the real `make demo` stack: iris enrol → "Verify this subject" → verify by upload must match, with the camera denied and with a fake camera. Not in CI (needs Docker, samples, Chrome).
 
 ### Added — evaluation harness (2026-12)
 
