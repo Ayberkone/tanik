@@ -203,17 +203,17 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 
 **Phase:** 3 — first endpoint (`#41`) shipped, backend CI green. Public deployment is offline (Render backend suspended; see below); local `make demo` is the supported path. Remaining Phase 3 work (`#42`, `#43`) is dataset-gated. Phase 2 closed and CI-verified green; **Phase 1 deploy now LIVE**, DoD walkthrough (`#33`) in flight via local-first dev.
 
-**Last commit:** `b037d6c` docs(blog,pitch): same stale claims as threat-model — endpoint count + Phase 1 deploy state
-**Branch:** `main`, 9 commits ahead of `origin/main` (the prior handoff plus an eight-pass code/doc consistency audit run while the user was away — see commits `10a76ea`, `d2f6849`, `3d32aa2`, `2f14288`, `bec8404`, `2eae194`, `cf28520`, `b037d6c`; all docs-only, all safe to push). Backend CI green on `cc48ace` (latest commit touching backend code).
+**Last commit:** `b122627` docs(blog,pitch): same stale claims as threat-model — endpoint count + Phase 1 deploy state
+**Branch:** `main`, 9 commits ahead of `origin/main` (the prior handoff plus an eight-pass code/doc consistency audit run while the user was away — see commits `eba83d6`, `9ba1820`, `5686afc`, `b7b0bd0`, `03fab4b`, `8b864c8`, `be35d5e`, `b122627`; all docs-only, all safe to push). Backend CI green on `1220239` (latest commit touching backend code).
 
 **Hosted deployment — offline (checked 2026-12-14):** the Render backend (`tanik.onrender.com`) returns 503 "suspended by its owner", so the hosted client (`tanik.vercel.app`, still up) cannot enrol or verify. The README no longer links them as live. The supported way to try TANIK is local: `make samples && make demo` (Docker), or the offline CLI `python -m tanik_inference.cli match` (no server, no DB). Reviving or replacing hosting is an owner decision (paid hosting), not tracked as Phase 3 work.
 
-**First-minute work (branch `nightlane/tanik-first-minute`, 2026-12-14):** offline match CLI (`82e3fae`), `scripts/fetch-samples.sh` + tests (`06f768e`), `make demo` / `scripts/demo.sh` (`209ee87`; cold build + health ~136 s in one run), README first screen rewritten for status honesty.
+**First-minute work (branch `nightlane/tanik-first-minute`, 2026-12-14):** offline match CLI (`bd7bef1`), `scripts/fetch-samples.sh` + tests (`85c1e7b`), `make demo` / `scripts/demo.sh` (`403a776`; cold build + health ~136 s in one run), README first screen rewritten for status honesty.
 
 **Documentation surface (current):** index at [`docs/README.md`](docs/README.md). Nineteen documents in `docs/` plus five outreach drafts in `docs/outreach/`, organised by purpose (start-here / Phase 3 / Phase 4 prep / Phase 5 prep / outreach).
 
 **Phase 3 progress:**
-- ✅ `#41` Score normalisation + unified `POST /api/v1/verify`. Piecewise-linear normalisation anchored at the per-modality threshold (engine-native threshold → normalised 0.5), weighted-sum fusion with weights renormalised over the modalities present in the request. New endpoint accepts iris-only, fingerprint-only, or both; returns fused decision plus per-modality breakdown plus an in-band `calibration_status: "placeholder"` honesty signal. New `docs/fusion.md` documents the methodology, the reference (Ross & Jain 2003), and the explicit caveat that weights are placeholder until #43 ships measured numbers. `docs/api-contract.md` updated with the new endpoint definition. New tests: `test_fusion.py` (18 unit tests on the pure normalisation/fusion math) and `test_unified_verify.py` (9 integration tests; skip-guarded on JPype/JVM availability like the existing fingerprint suite). Backend CI green on `cc48ace` — 39 + 22 tests all pass on CI's JVM-equipped runner.
+- ✅ `#41` Score normalisation + unified `POST /api/v1/verify`. Piecewise-linear normalisation anchored at the per-modality threshold (engine-native threshold → normalised 0.5), weighted-sum fusion with weights renormalised over the modalities present in the request. New endpoint accepts iris-only, fingerprint-only, or both; returns fused decision plus per-modality breakdown plus an in-band `calibration_status: "placeholder"` honesty signal. New `docs/fusion.md` documents the methodology, the reference (Ross & Jain 2003), and the explicit caveat that weights are placeholder until #43 ships measured numbers. `docs/api-contract.md` updated with the new endpoint definition. New tests: `test_fusion.py` (18 unit tests on the pure normalisation/fusion math) and `test_unified_verify.py` (9 integration tests; skip-guarded on JPype/JVM availability like the existing fingerprint suite). Backend CI green on `1220239` — 39 + 22 tests all pass on CI's JVM-equipped runner.
 - ⏳ `#42` Threshold-slider UI on a debug page — **dataset-gated** (DoD: "trades off FAR vs FRR live on the test set"). The UI scaffolding could be built ahead of the dataset, but the DoD cannot be demonstrated until `#43` produces a test set. Decision pending whether to (a) ship UI scaffolding + a DoD-deferred caveat, or (b) wait for the dataset.
 - ⏳ `#43` `tests/evaluation/` FAR/FRR/ROC harness — hard-blocked on dataset acquisition (`#11` PolyU Cross-Spectral primary but stalled ~3mo; ND-IRIS-0405 refused 2026-07-17; CASIA-Iris-V4 activated as parallel NIR fallback; plus FVC-style same-finger pairs on the fingerprint side).
 
@@ -224,11 +224,11 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 - ✅ FingerprintEngine implementation + discrimination tests against MINEX (`#37`). Self-match scores well above SourceAFIS's documented 40 (FMR=0.01%); three parametrised cross-subject pairs all score below it. ISO 19794-2 export deferred to Phase 5 / interop story; native CBOR templates used internally for fidelity.
 - ✅ `/api/v1/fingerprint/enroll` + `/verify` endpoints — separate `FingerprintEnrollResponse` / `FingerprintVerifyResponse` schemas (finger_position enum, similarity_score open-ended, threshold env var `TANIK_FINGERPRINT_MATCH_THRESHOLD` default 40.0). Cross-modality lookup returns 404 SUBJECT_NOT_FOUND. `docs/api-contract.md` updated. Seven endpoint tests added (`#38`).
 - ✅ Client UI — separate `/fingerprint/enroll` + `/fingerprint/verify` pages (upload-only — webcam capture not feasible for fingerprints), home page restructured to a 4-card grid. Existing iris flows untouched. `EnrollResult` / `VerifyResult` are now discriminated unions; pages narrow by `modality`. Five new Playwright tests; existing 10 still green; `npm run lint` + `npm run build` clean (`#9`).
-- ✅ Phase 2 DoD verification (`#10`) — backend workflow green on `ba85e81` (21 iris/storage/validator tests + the full fingerprint suite running against Temurin 17 + JPype1 1.7.0 + the vendored SourceAFIS JAR + MINEX fixtures); client workflow green on `d686fa2` (15 Playwright tests, 5 of them new). The first push (`d686fa2`) failed backend with no public-readable detail; the follow-up commit added pytest→`::error::` annotation surfacing for next time and dropped a JPype `convertStrings=False` flag that was the proximate cause.
+- ✅ Phase 2 DoD verification (`#10`) — backend workflow green on `960e8a0` (21 iris/storage/validator tests + the full fingerprint suite running against Temurin 17 + JPype1 1.7.0 + the vendored SourceAFIS JAR + MINEX fixtures); client workflow green on `6eb6d93` (15 Playwright tests, 5 of them new). The first push (`6eb6d93`) failed backend with no public-readable detail; the follow-up commit added pytest→`::error::` annotation surfacing for next time and dropped a JPype `convertStrings=False` flag that was the proximate cause.
 
 **Phase 1 status:**
 - ✅ Deploy to a public URL (`#32`) — Vercel (client) + Render (backend), deployed 2026-04-26; backend since suspended (see "Hosted deployment" above).
-- ⏳ Phase 1 DoD verification (`#33`) — pivot to **local-first dev** as of end of session. User started the iris flow and hit two real bugs (camera resets on keystroke; 25 s timeout on cold-start) — both fixed in `7034aac`. User has the local-dev terminals queued up; walkthrough resumes from there.
+- ⏳ Phase 1 DoD verification (`#33`) — pivot to **local-first dev** as of end of session. User started the iris flow and hit two real bugs (camera resets on keystroke; 25 s timeout on cold-start) — both fixed in `b6a3009`. User has the local-dev terminals queued up; walkthrough resumes from there.
 
 **Open user-action items (SIDE) — all in flight, no blockers from Claude:**
 - `#11` Iris evaluation dataset acquisition.
@@ -236,39 +236,39 @@ None of the items in this section are bad ideas. All of them are v2. They do not
   - **ND-CVRL honest-ask — REFUSED 2026-07-17.** Replied declining access (compliance office + General Counsel; no path for unaffiliated authors). Anticipated outcome; door closed. See `docs/nd-iris-0405-access.md`.
   - **CASIA-Iris-V4 (NIR) — now activated in parallel** given the PolyU stall. Draft ready at `docs/outreach/casia-iris-request.md`; portal `biometrics.idealtest.org` was 503 on 2026-07-20 (CBSR host `cbsr.ia.ac.cn` was 200) — retry from the owner's network. IIT Delhi (NIR) / UBIRIS.v2 (visible-only, weaker fit for NIR-tuned open-iris) remain further fallbacks.
 
-**In flight:** Phase 1 `#33` walkthrough — user pivoted to local-first dev at the very end of the session. Two terminals queued (uvicorn + npm run dev with the appropriate env vars). The two bug fixes that were blocking the flow shipped in commits `0530499` and `7034aac`.
+**In flight:** Phase 1 `#33` walkthrough — user pivoted to local-first dev at the very end of the session. Two terminals queued (uvicorn + npm run dev with the appropriate env vars). The two bug fixes that were blocking the flow shipped in commits `b6f1e10` and `b6a3009`.
 
 **Session ending 2026-04-27 (long session, ~30 commits):**
-- Phase 3 `#41` shipped (`cc48ace`) and CI-verified green.
+- Phase 3 `#41` shipped (`1220239`) and CI-verified green.
 - Documentation explosion: 16 docs in `docs/` now organised via `docs/README.md` index, plus `OWNER-ACTIONS.md` at repo root + backfilled `CHANGELOG.md`. Includes the full presentation kit (architecture, blog draft, talk deck, glossary, comparison).
 - **Iris dataset plan revised twice**: original ND-IRIS-0405 plan hit the institutional-signature wall (solo dev cannot sign as institutional licensee); pivoted to CASIA, then to **PolyU Cross-Spectral** when the user found the IEEE Biometrics Council resources page. PolyU is strictly better fit (web-form application, NIR + visible paired, 12,540 images / 209 subjects). Application sent.
-- **Deployed publicly**: tanik.vercel.app + tanik.onrender.com. Caught and fixed a Vercel 404 (Next.js standalone output incompatible with serverless routing — gated on `BUILD_STANDALONE` env var, Docker keeps it on, Vercel leaves it off) and a Render Dockerfile-path misconfiguration. Health endpoint extended with `fingerprint_engine` + `calibration_status` (`beb08be`); home page surfaces the placeholder calibration signal in-band (`6c6e2db`).
-- **Two real DoD-walkthrough bugs found and fixed**: camera resetting on every keystroke (callback-identity churn through `useEffect` deps — fixed via ref pattern in `WebcamCapture` and `IrisForm`); fetch timeouts surfacing as cryptic AbortError (per-operation timeouts: 15 s health, 60 s pipeline, with cold-start-aware error messages). Commit `7034aac`.
+- **Deployed publicly**: tanik.vercel.app + tanik.onrender.com. Caught and fixed a Vercel 404 (Next.js standalone output incompatible with serverless routing — gated on `BUILD_STANDALONE` env var, Docker keeps it on, Vercel leaves it off) and a Render Dockerfile-path misconfiguration. Health endpoint extended with `fingerprint_engine` + `calibration_status` (`b685b66`); home page surfaces the placeholder calibration signal in-band (`a5ca599`).
+- **Two real DoD-walkthrough bugs found and fixed**: camera resetting on every keystroke (callback-identity churn through `useEffect` deps — fixed via ref pattern in `WebcamCapture` and `IrisForm`); fetch timeouts surfacing as cryptic AbortError (per-operation timeouts: 15 s health, 60 s pipeline, with cold-start-aware error messages). Commit `b6a3009`.
 
-**Catch-up + Phase 4/5 prep documentation shipped this session** (commits `350ad52` → `9f00ea0`, plus `cc48ace` for the actual #41 code):
+**Catch-up + Phase 4/5 prep documentation shipped this session** (commits `5f275e2` → `39e4f8a`, plus `1220239` for the actual #41 code):
 
-*Catch-up + #41 (commits `cc48ace`, `9f2c6b4`, `350ad52`)*
+*Catch-up + #41 (commits `1220239`, `8a9fad2`, `5f275e2`)*
 - `docs/architecture.md` — top-to-bottom system walkthrough; doubles as presentation material for biometrics engineers. Sections 1+2+3+8 are the 5-minute version.
 - `docs/fusion.md` — Phase 3 fusion methodology + the placeholder caveat.
 - `docs/nd-iris-0405-access.md` — actionable step-by-step license-execution checklist for `#11`.
 - `CHANGELOG.md` — backfilled from git history in Keep-a-Changelog format.
 
-*Phase 4 prep (commits `99a95de`, `9f00ea0`)*
+*Phase 4 prep (commits `848901c`, `39e4f8a`)*
 - `docs/threat-model.md` — working draft; scope, attacker model, asset inventory, attack-by-attack table.
 - `docs/privacy.md` — working draft; KVKK + GDPR + EU AI Act posture; "templates ARE personal data" precision.
 - `docs/pad.md` — Phase 4 PAD skeleton; ISO/IEC 30107 framework + candidate datasets and approaches.
 - `docs/admin-api.md` — Phase 4 operator API skeleton; six endpoints under `/api/v1/admin/*`; OIDC + audit log pattern.
 - `docs/admin-dashboard.md` — Phase 4 operator UI skeleton; five pages inside the existing Next.js app at `/admin/*`.
 
-*Phase 3 prep (commits `e2ebd55`, `4ea4e34`)*
+*Phase 3 prep (commits `1aaa952`, `086d95e`)*
 - `docs/performance.md` — skeleton with every metric `TBD`; will be machine-written by `#43` once data lands.
 - `docs/datasets.md` — ND-IRIS-0405 promoted to "license-execution in progress"; FVC composition documented; new "PAD candidates" section (NDIris3D / CASIA-Iris-Fake / LivDet).
 - `docs/development.md` — new "Phase 3 fusion" subsection documenting all six `TANIK_FUSION_*` / `TANIK_IRIS_HD_*` / `TANIK_FINGERPRINT_SCORE_CEIL` env vars.
 
-*Doc consistency (commit `ce902e7`)*
+*Doc consistency (commit `8339df3`)*
 - `docs/sequence-flow.md` — was iris-only and stale; added fingerprint enroll/verify diagrams + the unified verify diagram (parallel iris/fingerprint pipelines → normalise → fuse → in-band placeholder calibration signal).
 
-*Phase 5 prep (commit `e74ad63`)*
+*Phase 5 prep (commit `c8ff1d2`)*
 - `docs/blog-post-draft.md` — full-length tech-blog draft reshaping `architecture.md` for a non-academic biometric-engineer audience. Three suggested titles; "what I'd love feedback on" closing with three concrete questions for industry readers. Publishable when the author wants.
 - `BACKLOG.md` — three new entries surfaced this session (`#42`'s dataset gate; in-band placeholder→calibrated promotion; cross-modality subject linking for Phase 4).
 
@@ -288,7 +288,7 @@ cd /Users/ayberkbaytok/tanik/apps/client && \
   npm run dev
 ```
 
-Visit `http://localhost:3000`, click Enroll iris, type display name (camera should now stay live — bug fix `7034aac`), capture, submit. Then verify against the returned `subject_id`. Once the iris flow works locally, `#33` closes and Phase 1 is fully done.
+Visit `http://localhost:3000`, click Enroll iris, type display name (camera should now stay live — bug fix `b6a3009`), capture, submit. Then verify against the returned `subject_id`. Once the iris flow works locally, `#33` closes and Phase 1 is fully done.
 
 Beyond `#33`, everything else is in waiting:
 - `#11` PolyU + ND-CVRL emails sent — waiting on replies.
