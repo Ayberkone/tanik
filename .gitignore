@@ -28,4 +28,9 @@ apps/inference/tanik_inference/vendor/deps/
 docs/private/
 
 # local working notes
-.claude/plans/
+.claude/plans/*
+
+.claude/plans/active/*
+# local working notes
+
+
