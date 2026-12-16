@@ -37,7 +37,7 @@ def fake_jpype(monkeypatch):
     calls = []
     mod = types.ModuleType("jpype")
     mod.isJVMStarted = lambda: False
-    mod.startJVM = lambda **kw: calls.append(kw)
+    mod.startJVM = lambda *args, **kw: calls.append((args, kw))
     monkeypatch.setitem(sys.modules, "jpype", mod)
     monkeypatch.setitem(sys.modules, "jpype.imports", types.ModuleType("jpype.imports"))
     monkeypatch.setattr(fingerprint_engine, "_jvm_started", False)
@@ -84,7 +84,9 @@ def test_corrupt_dep_is_rejected(fake_deps):
 def test_ensure_jvm_starts_with_full_classpath(fake_deps, fake_jpype, monkeypatch):
     monkeypatch.setattr(settings, "sourceafis_deps_dir", str(fake_deps))
     fingerprint_engine._ensure_jvm()
-    assert fake_jpype == [{"classpath": fingerprint_engine.jvm_classpath(fake_deps)}]
+    assert fake_jpype == [
+        (("-Xrs",), {"classpath": fingerprint_engine.jvm_classpath(fake_deps)})
+    ]
     fingerprint_engine._ensure_jvm()  # started once per process
     assert len(fake_jpype) == 1
 

@@ -35,6 +35,7 @@ Nothing yet since `v0.1.0`.
 - **`tanik_inference/cli.py`** — offline `match` command for iris and fingerprint; unexpected engine errors exit 2 rather than looking like a non-match.
 - **`scripts/fetch-samples.sh`** (`make samples`) — idempotent, time-boxed downloads; NIST raw `.gray` prints transcoded to PNG with the Python standard library.
 - **`scripts/demo.sh`** (`make demo` / `make down`) — compose up with a bounded health wait.
+- **`npm run test:live`** (client) — Playwright in installed Google Chrome against the real `make demo` stack: iris enrol → "Verify this subject" → verify by upload must match, with the camera denied and with a fake camera. Not in CI (needs Docker, samples, Chrome).
 
 ### Added — evaluation harness (2026-12)
 
@@ -64,6 +65,12 @@ Nothing yet since `v0.1.0`.
 - `python -m tanik_inference.cli match --modality fingerprint …` printed the right decision and then never exited. The JVM was started on an `asyncio.to_thread` worker, and JPype's exit hook (`DestroyJavaVM` from the main thread) then waits forever. The CLI now starts the JVM on the main thread first (`fingerprint_engine.start_jvm()`). New subprocess test with a timeout: it fails (times out) without the fix.
 - README: the fingerprint CLI line also needs the SourceAFIS dependency jars (`python -m tanik_inference.vendor.sourceafis_deps fetch`), not only Java 17.
 
+### Fixed — inference server skipped graceful shutdown after a fingerprint request (2026-12-15)
+
+- Once a fingerprint request had started the JVM, its signal handlers took over: `docker compose down` (SIGTERM) or Ctrl-C killed the server at once (exit 143/130) instead of letting uvicorn finish in-flight requests. The JVM now starts with `-Xrs`, so signals stay with Python (`fingerprint_engine._ensure_jvm`).
+- The suspected server exit hang (BACKLOG, same root as the CLI hang above) was checked and does not happen in the server; evidence is in BACKLOG, item closed.
+- Test: `tests/test_server_shutdown.py` (SIGTERM and SIGINT against a real uvicorn process, 15 s exit deadline); both cases fail with `-Xrs` removed.
+
 ### Fixed — client first impression (2026-12-15)
 
 - The UI rendered in the browser's serif fallback: `globals.css` defined `--font-sans: var(--font-sans)` (a self-reference, so invalid). It now points at the Geist variable `--font-geist-sans`.
@@ -73,17 +80,17 @@ Nothing yet since `v0.1.0`.
 
 ### Added — Phase 1 deploy (shipped 2026-04-26)
 
-- **Public deployment**: Vercel (client) + Render (backend) ([a1c0b0c](https://github.com/Ayberkone/tanik/commit/a1c0b0c), [fa34f8b](https://github.com/Ayberkone/tanik/commit/fa34f8b), task #32). Live at <https://tanik.vercel.app> and <https://tanik.onrender.com>. Free-tier trade-offs known and documented (Render 15-minute sleep, ephemeral SQLite on the free instance).
-- **`next.config.ts` `output` gated on `BUILD_STANDALONE` env var** ([a1c0b0c](https://github.com/Ayberkone/tanik/commit/a1c0b0c)). Vercel's serverless runtime cannot route a self-hosted Next.js standalone bundle (every route 404s); Docker keeps `output: "standalone"` for the multi-stage runner image, Vercel leaves the variable unset and gets the default Vercel-routable build. Don't undo this without checking both deployment targets.
+- **Public deployment**: Vercel (client) + Render (backend) ([e63678d](https://github.com/Ayberkone/tanik/commit/e63678d), [c9e599a](https://github.com/Ayberkone/tanik/commit/c9e599a), task #32). Live at <https://tanik.vercel.app> and <https://tanik.onrender.com>. Free-tier trade-offs known and documented (Render 15-minute sleep, ephemeral SQLite on the free instance).
+- **`next.config.ts` `output` gated on `BUILD_STANDALONE` env var** ([e63678d](https://github.com/Ayberkone/tanik/commit/e63678d)). Vercel's serverless runtime cannot route a self-hosted Next.js standalone bundle (every route 404s); Docker keeps `output: "standalone"` for the multi-stage runner image, Vercel leaves the variable unset and gets the default Vercel-routable build. Don't undo this without checking both deployment targets.
 
 ### Fixed — Phase 1 deploy DoD-walkthrough bugs (shipped 2026-04-27)
 
-- **Camera no longer resets on every keystroke** ([7034aac](https://github.com/Ayberkone/tanik/commit/7034aac)). `WebcamCapture` had `onError` (and parents passed inline arrow `onCapture`) on its `useEffect` deps; React identity churn re-mounted the camera stream on every parent render. Fixed via the canonical "callback prop in a ref" pattern in both `WebcamCapture` and `IrisForm`. Comment in `WebcamCapture` documents why a single `react-hooks/set-state-in-effect` disable is load-bearing for the SSR-safe capability check.
-- **Per-operation fetch timeouts replace the 25 s blanket default** ([7034aac](https://github.com/Ayberkone/tanik/commit/7034aac), supersedes [0530499](https://github.com/Ayberkone/tanik/commit/0530499)). Render free-tier cold-start (~30 s) plus iris pipeline (~3-5 s) was busting the original 25 s default and surfacing a meaningless `signal is aborted without reason` AbortError. New shape: 15 s for `/health`, 60 s for pipeline operations; AbortError messages now explain the cold-start cause so the user has a chance of self-diagnosing.
+- **Camera no longer resets on every keystroke** ([b6a3009](https://github.com/Ayberkone/tanik/commit/b6a3009)). `WebcamCapture` had `onError` (and parents passed inline arrow `onCapture`) on its `useEffect` deps; React identity churn re-mounted the camera stream on every parent render. Fixed via the canonical "callback prop in a ref" pattern in both `WebcamCapture` and `IrisForm`. Comment in `WebcamCapture` documents why a single `react-hooks/set-state-in-effect` disable is load-bearing for the SSR-safe capability check.
+- **Per-operation fetch timeouts replace the 25 s blanket default** ([b6a3009](https://github.com/Ayberkone/tanik/commit/b6a3009), supersedes [b6f1e10](https://github.com/Ayberkone/tanik/commit/b6f1e10)). Render free-tier cold-start (~30 s) plus iris pipeline (~3-5 s) was busting the original 25 s default and surfacing a meaningless `signal is aborted without reason` AbortError. New shape: 15 s for `/health`, 60 s for pipeline operations; AbortError messages now explain the cold-start cause so the user has a chance of self-diagnosing.
 
 ### Added — Phase 3 (in progress)
 
-- **Unified `POST /api/v1/verify` endpoint** ([cc48ace](https://github.com/Ayberkone/tanik/commit/cc48ace), task #41). Accepts iris and/or fingerprint in a single multipart upload; returns one fused decision plus a per-modality breakdown. Backed by:
+- **Unified `POST /api/v1/verify` endpoint** ([1220239](https://github.com/Ayberkone/tanik/commit/1220239), task #41). Accepts iris and/or fingerprint in a single multipart upload; returns one fused decision plus a per-modality breakdown. Backed by:
   - `tanik_inference/fusion.py` — pure normalisation + weighted-sum fusion. Piecewise-linear normalisation anchored at each modality's per-modality threshold (engine-native threshold maps to normalised `0.5`).
   - Configurable knobs via env (`TANIK_FUSION_*`, `TANIK_IRIS_HD_*`, `TANIK_FINGERPRINT_SCORE_CEIL`).
   - In-band `calibration_status: "placeholder"` honesty signal until task #43 ships measured weights.
@@ -157,16 +164,16 @@ New plan (later superseded by PolyU discovery — see entry above):
 
 ### Added
 
-- **SourceAFIS via JPype** ([944aaa2](https://github.com/Ayberkone/tanik/commit/944aaa2), task #34). In-process JVM, vendored `sourceafis-3.18.1.jar`, threadpool-offloaded `encode` + `match`. Mirrors `iris_engine`'s shape so adding fingerprint to the rest of the stack is a clean swap.
-- **`BiometricEngine` Protocol** ([2bbf3e1](https://github.com/Ayberkone/tanik/commit/2bbf3e1), task #36). `runtime_checkable` contract with `name`, `template_version()`, `encode()`, `match()`. Storage refactored to be modality-agnostic — `subjects` table now carries `(modality, template_bytes, metadata_json)` instead of iris-shaped fields.
-- **NIST MINEX III as fingerprint test fixture** ([4005a87](https://github.com/Ayberkone/tanik/commit/4005a87), `docs/datasets.md`, task #5). U.S. public domain validation imagery; six images across two subjects; downloaded into the gitignored fixture cache and transcoded raw `.gray` → PNG in `conftest.py`.
-- **FingerprintEngine + discrimination tests** ([5711c86](https://github.com/Ayberkone/tanik/commit/5711c86), task #37). Self-match scores well above SourceAFIS's documented 40 (FMR=0.01%); three parametrised cross-subject pairs all score below it.
-- **`/api/v1/fingerprint/{enroll,verify}` endpoints** ([daf9e48](https://github.com/Ayberkone/tanik/commit/daf9e48), task #38). Separate `FingerprintEnrollResponse` / `FingerprintVerifyResponse` schemas, `finger_position` enum, env-driven threshold (default `40.0`), cross-modality lookup → `404 SUBJECT_NOT_FOUND`, contract documented in `docs/api-contract.md`. Seven new endpoint tests.
-- **Client UI for fingerprint** ([2b0eed0](https://github.com/Ayberkone/tanik/commit/2b0eed0), task #9). Separate `/fingerprint/{enroll,verify}` pages (upload-only — webcam capture not feasible for fingerprints). Home page restructured to a 4-card grid. `EnrollResult` / `VerifyResult` are now discriminated unions; pages narrow by modality. Five new Playwright tests; existing 10 still green.
+- **SourceAFIS via JPype** ([dd99336](https://github.com/Ayberkone/tanik/commit/dd99336), task #34). In-process JVM, vendored `sourceafis-3.18.1.jar`, threadpool-offloaded `encode` + `match`. Mirrors `iris_engine`'s shape so adding fingerprint to the rest of the stack is a clean swap.
+- **`BiometricEngine` Protocol** ([4079756](https://github.com/Ayberkone/tanik/commit/4079756), task #36). `runtime_checkable` contract with `name`, `template_version()`, `encode()`, `match()`. Storage refactored to be modality-agnostic — `subjects` table now carries `(modality, template_bytes, metadata_json)` instead of iris-shaped fields.
+- **NIST MINEX III as fingerprint test fixture** ([ec4eddf](https://github.com/Ayberkone/tanik/commit/ec4eddf), `docs/datasets.md`, task #5). U.S. public domain validation imagery; six images across two subjects; downloaded into the gitignored fixture cache and transcoded raw `.gray` → PNG in `conftest.py`.
+- **FingerprintEngine + discrimination tests** ([2311b88](https://github.com/Ayberkone/tanik/commit/2311b88), task #37). Self-match scores well above SourceAFIS's documented 40 (FMR=0.01%); three parametrised cross-subject pairs all score below it.
+- **`/api/v1/fingerprint/{enroll,verify}` endpoints** ([2600d4a](https://github.com/Ayberkone/tanik/commit/2600d4a), task #38). Separate `FingerprintEnrollResponse` / `FingerprintVerifyResponse` schemas, `finger_position` enum, env-driven threshold (default `40.0`), cross-modality lookup → `404 SUBJECT_NOT_FOUND`, contract documented in `docs/api-contract.md`. Seven new endpoint tests.
+- **Client UI for fingerprint** ([10d9b92](https://github.com/Ayberkone/tanik/commit/10d9b92), task #9). Separate `/fingerprint/{enroll,verify}` pages (upload-only — webcam capture not feasible for fingerprints). Home page restructured to a 4-card grid. `EnrollResult` / `VerifyResult` are now discriminated unions; pages narrow by modality. Five new Playwright tests; existing 10 still green.
 
 ### Fixed / Changed
 
-- **Backend CI surfaces pytest failures publicly** ([ba85e81](https://github.com/Ayberkone/tanik/commit/ba85e81)). Promotes pytest failures to `::error::` workflow annotations readable via the public `check-runs/{id}/annotations` endpoint without GitHub auth — useful when the user is away and Claude needs to debug remotely.
+- **Backend CI surfaces pytest failures publicly** ([960e8a0](https://github.com/Ayberkone/tanik/commit/960e8a0)). Promotes pytest failures to `::error::` workflow annotations readable via the public `check-runs/{id}/annotations` endpoint without GitHub auth — useful when the user is away and Claude needs to debug remotely.
 - **JPype `convertStrings=False` flag dropped.** It worked locally but caused the first CI failure; let JPype's default win. Bytes inputs to `JArray(JByte)` are now wrapped in explicit `bytes(...)` to remove memoryview/bytearray ambiguity at the FFI boundary.
 
 ### Notes
@@ -179,21 +186,21 @@ New plan (later superseded by PolyU discovery — see entry above):
 
 ### Added
 
-- **FastAPI inference service** with `/health`, `/api/v1/iris/{enroll,verify}` ([d5002fa](https://github.com/Ayberkone/tanik/commit/d5002fa), [d0800ee](https://github.com/Ayberkone/tanik/commit/d0800ee)). Pydantic-strict request models, magic-byte upload validation, threadpool-offloaded iris pipeline, structured request logging.
-- **Next.js 16 client** ([2159a7d](https://github.com/Ayberkone/tanik/commit/2159a7d), [8af05be](https://github.com/Ayberkone/tanik/commit/8af05be), [33f54bc](https://github.com/Ayberkone/tanik/commit/33f54bc)). App Router, React 19, TypeScript strict, Tailwind 4, shadcn/ui (`base-nova`), Zustand 5. Capture state machine with explicit transitions; webcam component with strict `getUserMedia` cleanup; enroll + verify pages.
-- **End-to-end test suites + GitHub Actions CI** ([e473cf0](https://github.com/Ayberkone/tanik/commit/e473cf0), [7e8e4e8](https://github.com/Ayberkone/tanik/commit/7e8e4e8), [ee30b3e](https://github.com/Ayberkone/tanik/commit/ee30b3e)). Backend pytest with in-memory SQLite + Worldcoin public iris fixtures; Playwright e2e for the client with browser-real webcam tests.
-- **Multi-stage Dockerfiles + Docker Compose orchestration** ([5ed0504](https://github.com/Ayberkone/tanik/commit/5ed0504), [6027e97](https://github.com/Ayberkone/tanik/commit/6027e97)). Internal bridge network, named volume for SQLite, healthchecks on both services, `docs/development.md` covering native + hybrid + Compose flows.
-- **Documentation lock-in** ([c3ef0f4](https://github.com/Ayberkone/tanik/commit/c3ef0f4), [6027e97](https://github.com/Ayberkone/tanik/commit/6027e97)). `docs/api-contract.md` (source of truth for the HTTP API); `docs/sequence-flow.md` (Mermaid state machine + sequence diagrams); `docs/development.md`.
-- **Outreach captured** ([b4c76ee](https://github.com/Ayberkone/tanik/commit/b4c76ee)). Adam Czajka (ND CVRL) confirmed the ND-IRIS-0405 access path and pointed at <https://github.com/CVRL/OpenSourceIrisRecognition> (TripletIris + ArcIris — both NIST IREX X-leaderboarded). Filed in `BACKLOG.md` as a Phase 3.5 / Phase 5 follow-up.
+- **FastAPI inference service** with `/health`, `/api/v1/iris/{enroll,verify}` ([7287213](https://github.com/Ayberkone/tanik/commit/7287213), [3cba2c6](https://github.com/Ayberkone/tanik/commit/3cba2c6)). Pydantic-strict request models, magic-byte upload validation, threadpool-offloaded iris pipeline, structured request logging.
+- **Next.js 16 client** ([7efb221](https://github.com/Ayberkone/tanik/commit/7efb221), [11d596b](https://github.com/Ayberkone/tanik/commit/11d596b), [d7c8df1](https://github.com/Ayberkone/tanik/commit/d7c8df1)). App Router, React 19, TypeScript strict, Tailwind 4, shadcn/ui (`base-nova`), Zustand 5. Capture state machine with explicit transitions; webcam component with strict `getUserMedia` cleanup; enroll + verify pages.
+- **End-to-end test suites + GitHub Actions CI** ([b7e9ed0](https://github.com/Ayberkone/tanik/commit/b7e9ed0), [c4208f4](https://github.com/Ayberkone/tanik/commit/c4208f4), [760a8a4](https://github.com/Ayberkone/tanik/commit/760a8a4)). Backend pytest with in-memory SQLite + Worldcoin public iris fixtures; Playwright e2e for the client with browser-real webcam tests.
+- **Multi-stage Dockerfiles + Docker Compose orchestration** ([f4d5b3a](https://github.com/Ayberkone/tanik/commit/f4d5b3a), [f37f238](https://github.com/Ayberkone/tanik/commit/f37f238)). Internal bridge network, named volume for SQLite, healthchecks on both services, `docs/development.md` covering native + hybrid + Compose flows.
+- **Documentation lock-in** ([3fee024](https://github.com/Ayberkone/tanik/commit/3fee024), [f37f238](https://github.com/Ayberkone/tanik/commit/f37f238)). `docs/api-contract.md` (source of truth for the HTTP API); `docs/sequence-flow.md` (Mermaid state machine + sequence diagrams); `docs/development.md`.
+- **Outreach captured** ([75713ce](https://github.com/Ayberkone/tanik/commit/75713ce)). Adam Czajka (ND CVRL) confirmed the ND-IRIS-0405 access path and pointed at <https://github.com/CVRL/OpenSourceIrisRecognition> (TripletIris + ArcIris — both NIST IREX X-leaderboarded). Filed in `BACKLOG.md` as a Phase 3.5 / Phase 5 follow-up.
 
 ### Fixed
 
-- **Structured (logfmt) logging across endpoints** ([fa5e764](https://github.com/Ayberkone/tanik/commit/fa5e764)).
-- **CI hardening**: `setup-uv` pinned to `v8.1.0` (no moving `v8` tag exists), legitimate React 19 lint warnings suppressed, `sqlite:///:memory:` env value correctly quoted in YAML ([d055ec9](https://github.com/Ayberkone/tanik/commit/d055ec9), [45a73aa](https://github.com/Ayberkone/tanik/commit/45a73aa), [e90ac7a](https://github.com/Ayberkone/tanik/commit/e90ac7a)).
+- **Structured (logfmt) logging across endpoints** ([b104054](https://github.com/Ayberkone/tanik/commit/b104054)).
+- **CI hardening**: `setup-uv` pinned to `v8.1.0` (no moving `v8` tag exists), legitimate React 19 lint warnings suppressed, `sqlite:///:memory:` env value correctly quoted in YAML ([dbdf1bc](https://github.com/Ayberkone/tanik/commit/dbdf1bc), [da1445b](https://github.com/Ayberkone/tanik/commit/da1445b), [0465f20](https://github.com/Ayberkone/tanik/commit/0465f20)).
 
 ### Pending
 
-- `#33` Phase 1 DoD verification — pivoted to **local-first dev** at the end of the 2026-04-27 session after the deployed cold-start surfaced two real bugs (now fixed in `7034aac`). Walkthrough resumes against `localhost:3000` + `localhost:8000`; `#33` closes once the iris flow runs end-to-end with the author's actual face.
+- `#33` Phase 1 DoD verification — pivoted to **local-first dev** at the end of the 2026-04-27 session after the deployed cold-start surfaced two real bugs (now fixed in `b6a3009`). Walkthrough resumes against `localhost:3000` + `localhost:8000`; `#33` closes once the iris flow runs end-to-end with the author's actual face.
 
 (`#32` deployed; see the "Phase 1 deploy" entries under Unreleased.)
 
@@ -203,12 +210,12 @@ New plan (later superseded by PolyU discovery — see entry above):
 
 ### Added
 
-- **`notebooks/00_iris_spike.ipynb`** ([e3879f4](https://github.com/Ayberkone/tanik/commit/e3879f4)) — runs the full Worldcoin `open-iris` pipeline on a sample iris image, visualises each intermediate stage (segmentation mask, normalised iris, iris code), and computes Hamming distances for same-eye and different-eye pairs. Same-eye distances are visibly lower than different-eye distances on the sampled pairs.
-- **Project scaffolding** — `README.md`, `LICENSE` (MIT), `ROADMAP.md`, `BACKLOG.md`, `CLAUDE.md`, repo directory layout ([fe12452](https://github.com/Ayberkone/tanik/commit/fe12452) → [40f461b](https://github.com/Ayberkone/tanik/commit/40f461b)).
+- **`notebooks/00_iris_spike.ipynb`** ([cbee934](https://github.com/Ayberkone/tanik/commit/cbee934)) — runs the full Worldcoin `open-iris` pipeline on a sample iris image, visualises each intermediate stage (segmentation mask, normalised iris, iris code), and computes Hamming distances for same-eye and different-eye pairs. Same-eye distances are visibly lower than different-eye distances on the sampled pairs.
+- **Project scaffolding** — `README.md`, `LICENSE` (MIT), `ROADMAP.md`, `BACKLOG.md`, `CLAUDE.md`, repo directory layout ([b4940d1](https://github.com/Ayberkone/tanik/commit/b4940d1) → [75a135d](https://github.com/Ayberkone/tanik/commit/75a135d)).
 
 ---
 
 ## Engineering tooling (separate from the application changelog)
 
-- **`/handoff` + `/load` slash commands** ([a565e5f](https://github.com/Ayberkone/tanik/commit/a565e5f), [dfd7098](https://github.com/Ayberkone/tanik/commit/dfd7098), [336b04a](https://github.com/Ayberkone/tanik/commit/336b04a)) — clean session boundaries for Claude Code; renamed from `/resume` after collision with the built-in command. Lives in `.claude/skills/`.
-- **Engineering tooling ported from the author's other projects** ([b4429ef](https://github.com/Ayberkone/tanik/commit/b4429ef)) — agents, skills, hooks, commands.
+- **`/handoff` + `/load` slash commands** ([5dfec09](https://github.com/Ayberkone/tanik/commit/5dfec09), [aebb4ca](https://github.com/Ayberkone/tanik/commit/aebb4ca), [907c7ef](https://github.com/Ayberkone/tanik/commit/907c7ef)) — clean session boundaries for Claude Code; renamed from `/resume` after collision with the built-in command. Lives in `.claude/skills/`.
+- **Engineering tooling ported from the author's other projects** ([c38af59](https://github.com/Ayberkone/tanik/commit/c38af59)) — agents, skills, hooks, commands.

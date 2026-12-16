@@ -113,13 +113,25 @@ The home page server-renders the backend health probe. If you see "unreachable" 
 
 ```bash
 cd apps/client
-npm run test:e2e        # Playwright headless chromium, 15 tests across 6 spec files
+npm run test:e2e        # Playwright headless chromium, mocked backend (tests/e2e/*.spec.ts)
 npm run test:e2e:ui     # Playwright UI mode (browser inspector)
 npm run lint
 npm run build
 ```
 
 E2e tests intercept all `/api/v1/*` calls — no backend required. CI in `.github/workflows/client.yml` runs lint + build + e2e on every push.
+
+### Live-stack check in Chrome (before a launch or a tag)
+
+The e2e suite above mocks the backend. `npm run test:live` (`playwright.live.config.ts`, `tests/live/`) mocks nothing: in installed Google Chrome it enrols `samples/iris/subject1_a.png` by upload, follows the "Verify this subject" link and verifies `subject1_b.png` (same eye), expecting "Match — same iris" and no page or console errors. It runs twice: with the camera prompt denied (`--deny-permission-prompts`) and with a fake camera.
+
+```bash
+make samples && make demo
+cd apps/client && npm run test:live
+cd ../.. && make down
+```
+
+It needs Docker, the samples and a Chrome install, so CI does not run it. `TANIK_CLIENT_URL` and `SAMPLES_DIR` override the defaults.
 
 ## Hybrid — backend in Docker, client native
 
