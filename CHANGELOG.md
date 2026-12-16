@@ -12,7 +12,7 @@ Nothing yet since `v0.1.0`.
 
 ---
 
-## [0.1.0] — first tagged release (date set when the owner tags it)
+## [0.1.0] — 2026-12-16
 
 ### What you get
 
