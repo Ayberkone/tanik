@@ -201,10 +201,9 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 
 ## Current status
 
-**Phase:** 3 — first endpoint (`#41`) shipped, backend CI green. Public deployment is offline (Render backend suspended; see below); local `make demo` is the supported path. Remaining Phase 3 work (`#42`, `#43`) is dataset-gated. Phase 2 closed and CI-verified green; **Phase 1 deploy now LIVE**, DoD walkthrough (`#33`) in flight via local-first dev.
+**Phase:** 3 — `#41` (fusion endpoint) shipped; `#43` evaluation harness shipped with **preliminary** numbers on small public sets (MMU iris, FVC2002 DB1_B fingerprint — see `docs/performance.md`); calibration stays `placeholder` until a research-grade set arrives. `v0.1.0` launch kit is ready on local `main`, waiting on the owner (OWNER-ACTIONS "Launch: v0.1.0", L1–L8). Local `make demo` is the supported way to run it.
 
-**Last commit:** `b122627` docs(blog,pitch): same stale claims as threat-model — endpoint count + Phase 1 deploy state
-**Branch:** `main`, 9 commits ahead of `origin/main` (the prior handoff plus an eight-pass code/doc consistency audit run while the user was away — see commits `eba83d6`, `9ba1820`, `5686afc`, `b7b0bd0`, `03fab4b`, `8b864c8`, `be35d5e`, `b122627`; all docs-only, all safe to push). Backend CI green on `1220239` (latest commit touching backend code).
+**As of 2026-12-16:** `main` is ahead of `origin/main` and unpushed (the four launch lanes — eval, fp-classpath, first-minute, launch-kit — plus the post-rewrite polish lane all landed locally). Git history was rewritten on 2026-12-15, so commit ids quoted below from before that date are the remapped ones. Backend suite in the shared venv: 107 passed / 25 skipped (the skips are the JVM/fingerprint tests; CI runs them).
 
 **Hosted deployment — offline (checked 2026-12-14):** the Render backend (`tanik.onrender.com`) returns 503 "suspended by its owner", so the hosted client (`tanik.vercel.app`, still up) cannot enrol or verify. The README no longer links them as live. The supported way to try TANIK is local: `make samples && make demo` (Docker), or the offline CLI `python -m tanik_inference.cli match` (no server, no DB). Reviving or replacing hosting is an owner decision (paid hosting), not tracked as Phase 3 work.
 
@@ -215,7 +214,7 @@ None of the items in this section are bad ideas. All of them are v2. They do not
 **Phase 3 progress:**
 - ✅ `#41` Score normalisation + unified `POST /api/v1/verify`. Piecewise-linear normalisation anchored at the per-modality threshold (engine-native threshold → normalised 0.5), weighted-sum fusion with weights renormalised over the modalities present in the request. New endpoint accepts iris-only, fingerprint-only, or both; returns fused decision plus per-modality breakdown plus an in-band `calibration_status: "placeholder"` honesty signal. New `docs/fusion.md` documents the methodology, the reference (Ross & Jain 2003), and the explicit caveat that weights are placeholder until #43 ships measured numbers. `docs/api-contract.md` updated with the new endpoint definition. New tests: `test_fusion.py` (18 unit tests on the pure normalisation/fusion math) and `test_unified_verify.py` (9 integration tests; skip-guarded on JPype/JVM availability like the existing fingerprint suite). Backend CI green on `1220239` — 39 + 22 tests all pass on CI's JVM-equipped runner.
 - ⏳ `#42` Threshold-slider UI on a debug page — **dataset-gated** (DoD: "trades off FAR vs FRR live on the test set"). The UI scaffolding could be built ahead of the dataset, but the DoD cannot be demonstrated until `#43` produces a test set. Decision pending whether to (a) ship UI scaffolding + a DoD-deferred caveat, or (b) wait for the dataset.
-- ⏳ `#43` `tests/evaluation/` FAR/FRR/ROC harness — hard-blocked on dataset acquisition (`#11` PolyU Cross-Spectral primary but stalled ~3mo; ND-IRIS-0405 refused 2026-07-17; CASIA-Iris-V4 activated as parallel NIR fallback; plus FVC-style same-finger pairs on the fingerprint side).
+- 🟡 `#43` `tests/evaluation/` FAR/FRR/ROC harness — **harness shipped** (pairing, FAR/FRR/EER, Clopper–Pearson intervals, `--write-doc` writes `docs/performance.md`). First numbers are preliminary (4 iris identities, 10 fingers): enough to show the pipeline works, not to move a threshold. Closing `#43` properly still needs a research-grade iris set (`#11`: PolyU stalled, ND-IRIS-0405 refused, CASIA-Iris-V4 pending) and a larger fingerprint set.
 
 **Phase 2 implementation (7 of 7 tasks complete):**
 - ✅ SourceAFIS Python binding picked + vendored: JPype1 1.7.0 + sourceafis-java 3.18.1 (Apache 2.0, Maven Central, 181 KB JAR vendored at `apps/inference/tanik_inference/vendor/`). In-process JVM via JPype, mirrors `iris_engine`'s threadpool-offloaded shape (`#34`).
@@ -236,7 +235,9 @@ None of the items in this section are bad ideas. All of them are v2. They do not
   - **ND-CVRL honest-ask — REFUSED 2026-07-17.** Replied declining access (compliance office + General Counsel; no path for unaffiliated authors). Anticipated outcome; door closed. See `docs/nd-iris-0405-access.md`.
   - **CASIA-Iris-V4 (NIR) — now activated in parallel** given the PolyU stall. Draft ready at `docs/outreach/casia-iris-request.md`; portal `biometrics.idealtest.org` was 503 on 2026-07-20 (CBSR host `cbsr.ia.ac.cn` was 200) — retry from the owner's network. IIT Delhi (NIR) / UBIRIS.v2 (visible-only, weaker fit for NIR-tuned open-iris) remain further fallbacks.
 
-**In flight:** Phase 1 `#33` walkthrough — user pivoted to local-first dev at the very end of the session. Two terminals queued (uvicorn + npm run dev with the appropriate env vars). The two bug fixes that were blocking the flow shipped in commits `b6f1e10` and `b6a3009`.
+*The sections below are the 2026-04-27 session log, kept for history; the status above supersedes them.*
+
+**In flight (2026-04):** Phase 1 `#33` walkthrough — user pivoted to local-first dev at the very end of the session. Two terminals queued (uvicorn + npm run dev with the appropriate env vars). The two bug fixes that were blocking the flow shipped in commits `b6f1e10` and `b6a3009`.
 
 **Session ending 2026-04-27 (long session, ~30 commits):**
 - Phase 3 `#41` shipped (`1220239`) and CI-verified green.
