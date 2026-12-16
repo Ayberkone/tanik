@@ -20,8 +20,10 @@ fvc
     FVC2000/2002/2004 ``DB*_B`` fingerprint sets: ``<finger>_<impression>.tif``
     (e.g. ``101_3.tif``). Each finger id is its own identity. When the parent
     folder is named like ``DB1_B`` the folder name is prefixed to the finger
-    id, so pointing the harness at a folder holding several DBs does not merge
-    finger 101 of DB1 with finger 101 of DB2.
+    id, so finger 101 of DB1 and finger 101 of DB2 never merge. The harness
+    takes each DB*_B set as its own ``--path`` and refuses a folder holding
+    several sets (``run_evaluation.stray_fvc_sets``), so the synthetic DB4
+    cannot slip into a real-sensor run.
 polyu
     PolyU Cross-Spectral Iris (gated; access pending). The exact file names of
     the delivered archive are not known until access is granted, so the

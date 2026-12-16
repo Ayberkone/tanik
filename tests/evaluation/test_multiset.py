@@ -84,6 +84,44 @@ def test_synthetic_set_is_not_pooled_with_real_sensors(tmp_path, capsys):
     assert not (tmp_path / "out").exists()
 
 
+def test_parent_folder_holding_several_sets_is_refused(tmp_path, capsys):
+    # collect_samples walks recursively: --path fvc2002 would pull DB4_B
+    # (synthetic) into a run that only looks at the folder name "fvc2002"
+    base = _fvc(tmp_path, "DB1_B", "DB4_B")
+    rc = main(["--modality", "fingerprint", "--dataset", "fvc", "--path", str(base),
+               "--out", str(tmp_path / "out")])
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "DB1_B" in err and "DB4_B" in err and "--path" in err
+    assert not (tmp_path / "out").exists()
+
+
+def test_parent_folder_of_real_sets_only_is_refused_too(tmp_path, capsys):
+    # the label and the set list come from --path names, so a parent folder
+    # would be reported as "FVC2002 fvc2002" with no set named
+    base = _fvc(tmp_path, "DB1_B", "DB2_B")
+    rc = main(["--modality", "fingerprint", "--dataset", "fvc", "--path", str(base),
+               "--out", str(tmp_path / "out")])
+    assert rc == 2 and "DB2_B" in capsys.readouterr().err
+
+
+def test_set_folder_nesting_another_set_is_refused(tmp_path, capsys):
+    base = _fvc(tmp_path, "DB1_B")
+    nested = base / "DB1_B" / "DB4_B"
+    nested.mkdir()
+    (nested / "101_1.tif").write_bytes(b"DB4_B:101")
+    (nested / "101_2.tif").write_bytes(b"DB4_B:101")
+    assert _main(tmp_path, base, ["DB1_B"]) == 2
+    assert "DB4_B" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+def test_plain_subfolders_inside_a_set_are_fine(tmp_path):
+    base = _fvc(tmp_path, "DB1_B")
+    (base / "DB1_B" / "extra").mkdir()
+    assert _main(tmp_path, base, ["DB1_B"]) == 0
+
+
 def test_synthetic_set_alone_is_marked_synthetic(tmp_path):
     base = _fvc(tmp_path, "DB4_B")
     assert _main(tmp_path, base, ["DB4_B"], "--run-name", "fvc-synthetic") == 0
