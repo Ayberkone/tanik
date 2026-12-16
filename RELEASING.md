@@ -1,6 +1,6 @@
 # Releasing TANIK
 
-Owner-only steps. Nothing here is automated, and no session or bot tags or publishes on the owner's behalf.
+Owner steps. Nothing here is automated: a session tags or publishes only when the owner asks for it in that session (v0.1.0 was done that way).
 
 ## Before tagging
 
