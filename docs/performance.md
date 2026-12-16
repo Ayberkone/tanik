@@ -10,7 +10,7 @@ This document reports measured performance of the iris matcher, the fingerprint 
 
 These numbers come from small datasets that are public with no signed agreement. They show that the harness works end to end and how TANIK's engines behave at their default thresholds. They are **not** a calibration and **not** a claim about real-world accuracy; the gated evaluation sets listed further down are still pending. Protocol: every unordered pair of images is scored once; a pair is genuine when both images share an identity (subject + eye side for iris, finger for fingerprint). Intervals are 95 % Clopper–Pearson.
 
-Harness code: commit `2daeeeb` plus uncommitted changes under `tests/evaluation/` (normally the commit that also carries this regenerated block). Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
+Harness code: commit `0cc194d`. Rerun: `run_evaluation.py --modality … --dataset … --path …`, then `run_evaluation.py --write-doc` (see `docs/datasets.md` for each set's source and terms).
 
 ### Iris — MMU1 iris (public mirror), folder `mmu`
 
@@ -27,7 +27,7 @@ Harness code: commit `2daeeeb` plus uncommitted changes under `tests/evaluation/
 | FAR at threshold | 0 / 96 = 0 % (95 % CI 0 % – 3.77 %; rule of 3: ≤ 3.13 %) |
 | FRR at threshold | 0 / 24 = 0 % (95 % CI 0 % – 14.25 %) |
 | EER | 0 on this set — genuine and impostor scores do not overlap (closest genuine 0.280, closest impostor 0.414); any threshold in between gives zero errors here, so no single "EER threshold" is meaningful |
-| Generated | 2026-12-14T20:19:23+00:00; Python 3.10.20 on macOS-27.2.1 (arm64) |
+| Generated | 2026-12-16T06:30:46+00:00; Python 3.10.20 on macOS-27.2.1 (arm64) |
 
 **Threshold sanity — service default 0.370 against this set.**
 
@@ -35,9 +35,40 @@ Harness code: commit `2daeeeb` plus uncommitted changes under `tests/evaluation/
 - With 96 impostor pairs the smallest false-accept rate this set can resolve is roughly 3.13 % (rule of 3). A default chosen for a lower false-match rate than that cannot be confirmed or refuted here.
 - **Default unchanged.** 4 identities is far too few to move a threshold; the service keeps its default and the unified-verify `calibration_status` stays `placeholder` until a calibration split of a gated set is run (`docs/fusion.md`).
 
-### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB1_B
+### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB1_B–DB3_B
 
-**Preliminary — small public set.** 10 identities and 280 genuine pairs are far too few to support claims about real-world error rates: on this set the 95 % upper bound is 16.96 % for FRR and 0.129 % for FAR. The pairs are all-vs-all, so each image appears in many pairs and the pairs are not independent trials; the intervals (which assume independence) are therefore optimistic. Each identity is one finger; the set does not say which fingers belong to the same person, so some impostor pairs may be two fingers of one person.
+**Preliminary — small public set.** 30 identities and 840 genuine pairs are far too few to support claims about real-world error rates: on this set the 95 % upper bound is 23.37 % for FRR and 0.014 % for FAR. The pairs are all-vs-all, so each image appears in many pairs and the pairs are not independent trials; the intervals (which assume independence) are therefore optimistic. Each identity is one finger; the set does not say which fingers belong to the same person, so some impostor pairs may be two fingers of one person.
+
+**3 sets pooled (DB1_B, DB2_B, DB3_B), each from a different sensor.** A finger is its own identity within its set. 19,200 of the 27,840 impostor pairs join images from two different sets, i.e. two different sensors and image sizes; such pairs are likely easier to reject than same-sensor pairs, so the pooled FAR is probably lower than a same-sensor-only count would give. Genuine pairs are always within one set.
+
+| Item | Value |
+|---|---|
+| Engine | `sourceafis/3.18.1` |
+| Subjects / identities | not labelled (the files name fingers, not people) / 30 |
+| Images (encoded / failed) | 240 (240 / 0) |
+| Genuine / impostor pairs scored | 840 / 27,840 |
+| Score | SourceAFIS similarity (higher = more similar; accept if score ≥ threshold) |
+| Threshold (service default) | 40.0 |
+| FAR at threshold | 0 / 27,840 = 0 % (95 % CI 0 % – 0.014 %; rule of 3: ≤ 0.011 %) |
+| FRR at threshold | 172 / 840 = 20.48 % (95 % CI 17.79 % – 23.37 %) |
+| EER | 4.64 % at threshold ≈ 8.316 (FAR 4.64 %, FRR 4.64 %) |
+| FAR at FRR ≤ 1.00 % | 60.20 % (threshold ≈ 0.743, FRR 0.952 %) |
+| FAR at FRR ≤ 5.00 % | 4.23 % (threshold ≈ 8.708, FRR 5.00 %) |
+| FAR at FRR ≤ 10.00 % | 0.176 % (threshold ≈ 21.7, FRR 10.00 %) |
+| Generated | 2026-12-16T06:32:00+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
+
+**Threshold sanity — service default 40.0 against this set.**
+
+- The EER threshold on this set is ≈ 8.316; the default is stricter than the EER point: it buys a lower FAR at the cost of a higher FRR (here FAR 0 %, FRR 20.48 %).
+- The default is beyond every impostor score on this set (closest impostor 38.7), which is why no false accept was seen.
+- With 27,840 impostor pairs the smallest false-accept rate this set can resolve is roughly 0.011 % (rule of 3). A default chosen for a lower false-match rate than that cannot be confirmed or refuted here.
+- **Default unchanged.** 30 identities is far too few to move a threshold; the service keeps its default and the unified-verify `calibration_status` stays `placeholder` until a calibration split of a gated set is run (`docs/fusion.md`).
+
+### Fingerprint — FVC fingerprint `DB*_B` sample set — FVC2002 DB4_B
+
+**Preliminary — small public set.** 10 identities and 280 genuine pairs are far too few to support claims about real-world error rates: on this set the 95 % upper bound is 33.13 % for FRR and 0.129 % for FAR. The pairs are all-vs-all, so each image appears in many pairs and the pairs are not independent trials; the intervals (which assume independence) are therefore optimistic. Each identity is one finger; the set does not say which fingers belong to the same person, so some impostor pairs may be two fingers of one person.
+
+**Synthetic data — not real fingers.** Every image in this set was generated by SFinGe (BioLab's synthetic fingerprint generator); none was captured from a person. It shows how SourceAFIS handles synthetic ridges, not how it handles real users, so it is reported apart and never pooled with the real-sensor sets.
 
 | Item | Value |
 |---|---|
@@ -48,17 +79,17 @@ Harness code: commit `2daeeeb` plus uncommitted changes under `tests/evaluation/
 | Score | SourceAFIS similarity (higher = more similar; accept if score ≥ threshold) |
 | Threshold (service default) | 40.0 |
 | FAR at threshold | 0 / 2,880 = 0 % (95 % CI 0 % – 0.129 %; rule of 3: ≤ 0.105 %) |
-| FRR at threshold | 35 / 280 = 12.50 % (95 % CI 8.86 % – 16.96 %) |
-| EER | 3.22 % at threshold ≈ 10.4 (FAR 3.23 %, FRR 3.21 %) |
-| FAR at FRR ≤ 1.00 % | 45.76 % (threshold ≈ 1.496, FRR 0.714 %) |
-| FAR at FRR ≤ 5.00 % | 0.972 % (threshold ≈ 15.5, FRR 5.00 %) |
-| FAR at FRR ≤ 10.00 % | 0 % (threshold ≈ 33.5, FRR 9.29 %) |
-| Generated | 2026-12-14T20:31:05+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
+| FRR at threshold | 77 / 280 = 27.50 % (95 % CI 22.35 % – 33.13 %) |
+| EER | 7.17 % at threshold ≈ 11.3 (FAR 7.19 %, FRR 7.14 %) |
+| FAR at FRR ≤ 1.00 % | 83.16 % (threshold ≈ 0.589, FRR 0.714 %) |
+| FAR at FRR ≤ 5.00 % | 15.56 % (threshold ≈ 7.762, FRR 5.00 %) |
+| FAR at FRR ≤ 10.00 % | 2.05 % (threshold ≈ 16.7, FRR 10.00 %) |
+| Generated | 2026-12-16T06:32:05+00:00; Python 3.10.22 on Linux-7.0.14-linuxkit-aarch64-with-glibc2.36 (aarch64) |
 
 **Threshold sanity — service default 40.0 against this set.**
 
-- The EER threshold on this set is ≈ 10.4; the default is stricter than the EER point: it buys a lower FAR at the cost of a higher FRR (here FAR 0 %, FRR 12.50 %).
-- The default is beyond every impostor score on this set (closest impostor 32.7), which is why no false accept was seen.
+- The EER threshold on this set is ≈ 11.3; the default is stricter than the EER point: it buys a lower FAR at the cost of a higher FRR (here FAR 0 %, FRR 27.50 %).
+- The default is beyond every impostor score on this set (closest impostor 31.6), which is why no false accept was seen.
 - With 2,880 impostor pairs the smallest false-accept rate this set can resolve is roughly 0.105 % (rule of 3). A default chosen for a lower false-match rate than that cannot be confirmed or refuted here.
 - **Default unchanged.** 10 identities is far too few to move a threshold; the service keeps its default and the unified-verify `calibration_status` stays `placeholder` until a calibration split of a gated set is run (`docs/fusion.md`).
 
