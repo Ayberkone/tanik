@@ -41,7 +41,7 @@ No Docker? With the Python 3.10 backend installed, `python -m tanik_inference.cl
 **What's in it**
 - Enrol + verify for iris ([worldcoin/open-iris](https://github.com/worldcoin/open-iris)) and fingerprint ([SourceAFIS](https://sourceafis.machinezoo.com/) 3.18.1), over HTTP and in a Next.js client. Only templates are stored, never raw images.
 - `POST /api/v1/verify` fuses both modalities. Its calibration is a placeholder, and every response says so (`calibration_status: "placeholder"`).
-- An evaluation harness that reports FAR/FRR/EER with 95 % confidence intervals and writes `docs/performance.md`. The first numbers come from small public sets (4 iris identities, 10 fingers). They show the pipeline works; they are not a real-world accuracy claim. Read them, with sample sizes, in [docs/performance.md](https://github.com/Ayberkone/tanik/blob/main/docs/performance.md).
+- An evaluation harness that reports FAR/FRR/EER with 95 % confidence intervals and writes `docs/performance.md`. The first numbers come from small public sets (4 iris identities; 30 fingers from three real fingerprint sensors). They show the pipeline works; they are not a real-world accuracy claim. Read them, with sample sizes, in [docs/performance.md](https://github.com/Ayberkone/tanik/blob/main/docs/performance.md).
 
 **Known limits**
 - No liveness / presentation-attack detection yet: a printed photo of an enrolled iris will match.

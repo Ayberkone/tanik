@@ -83,7 +83,7 @@ Until then, the unified endpoint is a working architectural seam, not a tuned ma
 
 ## Calibration status after the preliminary runs
 
-The evaluation harness (`tests/evaluation/`) now exists and has been run on two small public sets (MMU iris, FVC2002 `DB1_B` fingerprint). Its generated block in `docs/performance.md` includes a per-modality "threshold sanity" comparison of each default threshold against the measured scores. What that changes here:
+The evaluation harness (`tests/evaluation/`) now exists and has been run on two small public sets (MMU iris, FVC2002 `DB1_B`–`DB3_B` fingerprint pooled, synthetic `DB4_B` apart). Its generated block in `docs/performance.md` includes a per-modality "threshold sanity" comparison of each default threshold against the measured scores. What that changes here:
 
 - **Nothing in the fusion parameters.** The per-modality thresholds that anchor the normalisation, the `0.5/0.5` weights and the `0.5` decision threshold stay as documented above. They are not re-derived from a few identities, and the measured sets are not the kiosk's capture conditions.
 - **`calibration_status` stays `"placeholder"`.** It flips only when thresholds and weights come from the calibration split of a gated set and are reported on its separate evaluation split.
