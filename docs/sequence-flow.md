@@ -297,7 +297,7 @@ A request that supplies `iris_image` without `iris_subject_id` (or vice versa, f
 - **No liveness gate.** A printed photo of an enrolled iris will currently match. Phase 4 adds the PAD gate, returning 503 `PAD_FAILURE` before the biometric pipeline runs. See `docs/pad.md`.
 - **Calibration is placeholder, not tuned.** Phase 3 #41 shipped the unified endpoint; the weights and normalisation knobs are explicit placeholders until Phase 3 #43 publishes measured numbers. The `calibration_status` field surfaces this in-band.
 - **No template aggregation.** Each enroll creates a new subject. Re-enrolling the same person under the same `display_name` produces a separate `subject_id`.
-- **No cross-modality subject linking.** A human enrolling both iris and fingerprint produces two distinct `subject_id`s; the unified endpoint takes both. Linking them under a `person_id` is a Phase 4 admin-surface decision (BACKLOG entry).
+- **No cross-modality subject linking.** A human enrolling both iris and fingerprint produces two distinct `subject_id`s; the unified endpoint takes both. Linking them under a `person_id` is a Phase 4 admin-surface decision.
 - **No authentication.** Single-deployment, no users. Phase 4 adds the operator authn for the admin surface.
 
 These are deliberate scope choices, not omissions. See `ROADMAP.md` for the per-phase definitions of done.

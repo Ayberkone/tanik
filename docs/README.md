@@ -2,7 +2,7 @@
 
 Every doc in this directory, with a one-line description of what it's for and who should read it. GitHub renders this file when you browse `docs/` so this is the discoverability surface.
 
-For the project as a whole, start with the root [`README.md`](../README.md), then [`ROADMAP.md`](../ROADMAP.md), then [`OWNER-ACTIONS.md`](../OWNER-ACTIONS.md).
+For the project as a whole, start with the root [`README.md`](../README.md), then [`ROADMAP.md`](../ROADMAP.md).
 
 ---
 
@@ -22,10 +22,7 @@ For the project as a whole, start with the root [`README.md`](../README.md), the
 |---|---|
 | [`fusion.md`](fusion.md) | Score-normalisation + weighted-sum fusion methodology + the explicit calibration-placeholder caveat |
 | [`performance.md`](performance.md) | FAR/FRR report, machine-written by `tests/evaluation/run_evaluation.py --write-doc` (`#43`). **Preliminary**: holds results from small public sets (MMU iris, FVC2002 DB1_B–DB3_B fingerprint, synthetic DB4_B apart) with sample sizes and 95 % intervals; the gated-set sections (`#11`) and fused numbers still read `TBD` |
-| [`polyu-iris-access.md`](polyu-iris-access.md) | **Primary** Phase 3 iris-dataset access guide — PolyU Cross-Spectral; web-form application; comparison table of all five candidate iris datasets considered |
-| [`nd-iris-0405-access.md`](nd-iris-0405-access.md) | Phase 3 iris-dataset access guide — ND-IRIS-0405; **refused 2026-07-17**; preserved as reference if an institutional sponsor appears |
-| [`casia-iris-access.md`](casia-iris-access.md) | Phase 3 iris-dataset access guide — CASIA-Iris; fallback path; site intermittently unreachable so kept ready, not active |
-| [`datasets.md`](datasets.md) | Every dataset referenced in the repo with source + license + access path |
+| [`datasets.md`](datasets.md) | Every dataset referenced in the repo with source + license + access status |
 
 ## Phase 4 prep (working drafts / skeletons)
 
@@ -39,22 +36,11 @@ These are written ahead of Phase 4 implementation deliberately — to lock the f
 | [`admin-api.md`](admin-api.md) | Phase 4 operator API surface; six endpoints; OIDC + audit log pattern; restart-required configuration mutations by design |
 | [`admin-dashboard.md`](admin-dashboard.md) | Phase 4 operator UI surface; five pages inside the existing Next.js app at `/admin/*` |
 
-## Phase 5 prep
+## Positioning
 
 | Doc | What it's for |
 |---|---|
-| [`blog-post-draft.md`](blog-post-draft.md) | Full-length tech-blog draft for an outward-facing publish (dev.to / personal blog / Medium / Hashnode). Three suggested titles; conversational tone |
 | [`comparison.md`](comparison.md) | Honest positioning of TANIK vs commercial vendors (Suprema, IDEMIA, NEC), other open-source iris (CVRL OpenSourceIrisRecognition / TripletIris + ArcIris), other open-source fingerprint, and face-recognition systems |
-
-## Outreach
-
-| Doc | What it's for |
-|---|---|
-| [`outreach/polyu-iris-request.md`](outreach/polyu-iris-request.md) | Form-field text for the PolyU Cross-Spectral web-form application (primary path) — sent 2026-04-26 |
-| [`outreach/nd-iris-independent-author.md`](outreach/nd-iris-independent-author.md) | Honest-ask email to `[email removed]` — does ND-CVRL have any path for unaffiliated authors? Sent 2026-04-26 in parallel |
-| [`outreach/nd-iris-request.md`](outreach/nd-iris-request.md) | Earlier email draft for ND-CVRL access request (pre-pivot; kept for context) |
-| [`outreach/nd-iris-thanks.md`](outreach/nd-iris-thanks.md) | Reply draft to Adam Czajka (2026-04-25) acknowledging the access pointer + the OpenSourceIrisRecognition pointer |
-| [`outreach/casia-iris-request.md`](outreach/casia-iris-request.md) | Application-email draft for CASIA-Iris (fallback) — ready to send if/when CASIA's site becomes reachable |
 
 ---
 
@@ -73,4 +59,4 @@ Phase-gate discipline applies here too — don't write docs ahead of the actual 
 
 - Every doc has a clear status (working draft / skeleton / authoritative). Read the front matter.
 - Every doc references its sources (papers, standards, upstream repos) at the bottom.
-- No invented numbers anywhere. "TBD — awaiting evaluation run" is acceptable; an invented "1 in a million" is not. See `CLAUDE.md` honesty conventions.
+- No invented numbers anywhere. "TBD — awaiting evaluation run" is acceptable; an invented "1 in a million" is not. See the README's honesty section.

@@ -1,6 +1,6 @@
 # Releasing TANIK
 
-Owner steps. Nothing here is automated: a session tags or publishes only when the owner asks for it in that session (v0.1.0 was done that way).
+Maintainer steps. Nothing here is automated.
 
 ## Before tagging
 
@@ -11,7 +11,7 @@ Owner steps. Nothing here is automated: a session tags or publishes only when th
    grep -n '__version__' apps/inference/tanik_inference/__init__.py
    grep -n '"version"' apps/client/package.json
    ```
-3. In `CHANGELOG.md`, the section for this version exists. Replace its heading's "(date set when the owner tags it)" with the date, e.g. `## [0.1.0] — 2026-12-20`, and commit it.
+3. In `CHANGELOG.md`, the section for this version exists. Replace its heading's "(date set when the release is tagged)" with the date, e.g. `## [0.1.0] — 2026-12-20`, and commit it.
 4. If the evaluation pipeline changed since the last run, regenerate the numbers first (`tests/evaluation/run_evaluation.py … --write-doc`). Release notes never quote a number that `docs/performance.md` doesn't hold.
 
 ## Tag and release

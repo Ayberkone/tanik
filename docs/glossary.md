@@ -54,7 +54,7 @@ This document is **not** academic. It is a practical glossary aimed at someone w
 
 **Bifurcation.** A minutia where a ridge splits into two. One of the two minutia types matchers care about.
 
-**ISO/IEC 19794-2.** The international standard for fingerprint minutiae template format. Defines a binary record format that is supposed to be interoperable across vendors — though in practice, vendor-specific extensions and quality differences mean genuine interoperability is rarer than the spec implies. SourceAFIS supports it; TANIK uses native CBOR templates internally for fidelity (BACKLOG entry covers ISO export).
+**ISO/IEC 19794-2.** The international standard for fingerprint minutiae template format. Defines a binary record format that is supposed to be interoperable across vendors — though in practice, vendor-specific extensions and quality differences mean genuine interoperability is rarer than the spec implies. SourceAFIS supports it; TANIK uses native CBOR templates internally for fidelity; ISO export is deferred.
 
 **Latent print.** A fingerprint left on a surface (a glass, a doorknob) and lifted later. Different image properties from a deliberate capture; out of TANIK's scope.
 
@@ -160,7 +160,7 @@ This document is **not** academic. It is a practical glossary aimed at someone w
 
 **No raw image persistence.** TANIK's actual privacy guarantee. Stronger than vague "biometric data is protected" claims because it can be verified by `grep` against the codebase. **Not** the same as "zero-knowledge biometrics" — templates are stored, and templates are personal data.
 
-**Phase-gate.** TANIK's project discipline: a phase ships before the next phase starts. New ideas go in `BACKLOG.md`, not silently into the active phase. Documented in `CLAUDE.md` and `ROADMAP.md`.
+**Phase-gate.** TANIK's project discipline: a phase ships before the next phase starts. New ideas are deferred, not slipped silently into the active phase. Documented in `ROADMAP.md`.
 
 ## Worth-knowing references
 

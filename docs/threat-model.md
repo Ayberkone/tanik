@@ -147,7 +147,7 @@ Fingerprint matching crosses into the JVM via JPype. The JVM is started once per
 |---|---|---|
 | **Template encryption at rest with HSM-backed keys** | AES-256-GCM per-template; key in HSM with rotation policy; access audit | Key management is the operationally heaviest part of biometrics; a reference that gets it wrong misleads operators. Productionisation work. |
 | **Operator authentication + RBAC + audit trail** | OIDC integration, role definitions (operator / admin / auditor), every mutating operation written to an append-only log | Single-deployment v1 has no operators. Phase 4 adds the admin dashboard and the audit trail at the same time, since they're entangled. |
-| **Network segmentation** | Inference service in a private subnet, not internet-facing; client behind a TLS terminator + WAF | Architectural pattern, not a code change. The current public deployment (`#32` shipped 2026-04-26) puts both services on managed PaaS (Vercel + Render) with TLS terminated at the platform; documented in `OWNER-ACTIONS.md` (Done section) and `docs/development.md`. |
+| **Network segmentation** | Inference service in a private subnet, not internet-facing; client behind a TLS terminator + WAF | Architectural pattern, not a code change. The current public deployment (`#32` shipped 2026-04-26) puts both services on managed PaaS (Vercel + Render) with TLS terminated at the platform; see `docs/development.md`. |
 | **Vulnerability management** | Dependabot or Renovate; SBOM generation; periodic scan against CVEs in OpenCV / SourceAFIS / open-iris | Phase 5 polish. |
 | **Backup & disaster recovery** | Encrypted snapshots of the templates DB; recovery drill cadence | Operational; out of scope for the reference. |
 
@@ -160,7 +160,7 @@ Where the eventual production version of TANIK would seek alignment:
 - **ISO/IEC 30107** — presentation attack detection terminology, error rates (APCER, BPCER), reporting requirements. Frames `docs/pad.md` (Phase 4).
 - **NIST IR 8311 / NIST SP 800-76** — U.S. federal biometric guidance; useful as a sanity check for fingerprint format and threshold choices.
 - **KVKK** (Türkiye) and **GDPR** (EU) — biometric data is special category; lawful basis, consent, retention, data-subject rights. See `docs/privacy.md`.
-- **ISO 19794-2** — fingerprint minutiae template format, for interoperability. Native CBOR is used internally; ISO export is deferred (BACKLOG).
+- **ISO 19794-2** — fingerprint minutiae template format, for interoperability. Native CBOR is used internally; ISO export is deferred.
 
 ## 8. Known unknowns
 

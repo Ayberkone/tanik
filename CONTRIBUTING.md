@@ -2,7 +2,7 @@
 
 Thanks for looking. TANIK is a small reference system for iris + fingerprint authentication, maintained by one person on evenings and weekends. Issues, "I ran it" reports and focused pull requests are all welcome. Expect replies within a few days, not hours.
 
-Before a non-trivial change, please read [`README.md`](README.md) and [`ROADMAP.md`](ROADMAP.md). The roadmap is phased, and work from a later phase is usually deferred to [`BACKLOG.md`](BACKLOG.md) rather than merged early. If you are unsure whether something fits, open an issue first.
+Before a non-trivial change, please read [`README.md`](README.md) and [`ROADMAP.md`](ROADMAP.md). The roadmap is phased, and work from a later phase is usually deferred rather than merged early. If you are unsure whether something fits, open an issue first.
 
 ## Run it
 

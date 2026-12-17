@@ -1,6 +1,6 @@
 # TANIK — measured performance
 
-This document reports measured performance of the iris matcher, the fingerprint matcher, and (later) the fused unified-verify decision. **Every number in it is written by `tests/evaluation/run_evaluation.py --write-doc` from the harness's own `summary.json` files — none has been hand-typed by a human or by Claude** (CLAUDE.md, README §"Honest metrics").
+This document reports measured performance of the iris matcher, the fingerprint matcher, and (later) the fused unified-verify decision. **Every number in it is written by `tests/evaluation/run_evaluation.py --write-doc` from the harness's own `summary.json` files — none has been typed by hand** (README §"Honest metrics").
 
 > **Status:** preliminary. The harness (`#43`) exists and has been run on small public sets (block below). The proper evaluation sets — PolyU Cross-Spectral Iris (`#11`, access pending) and a larger fingerprint set — are not yet available, so every section after the generated block still reads TBD. Small sets prove the pipeline works; they do not measure real-world accuracy.
 
@@ -119,7 +119,7 @@ What a real calibration set changes: thresholds are picked on the calibration sp
 
 | Set | Modality | Source | Composition | License |
 |---|---|---|---|---|
-| Iris evaluation set | Iris | PolyU Cross-Spectral Iris (held-out split) — primary; ND-IRIS-0405 if ND-CVRL surfaces a path for unaffiliated authors | TBD subjects, TBD images, TBD same-eye pairs, TBD different-eye pairs | PolyU non-commercial research licence, see `docs/polyu-iris-access.md` |
+| Iris evaluation set | Iris | PolyU Cross-Spectral Iris (held-out split) — requested, not yet received (ND-IRIS-0405 was declined) | TBD subjects, TBD images, TBD same-eye pairs, TBD different-eye pairs | PolyU non-commercial research licence, see `docs/datasets.md` |
 | Iris calibration set | Iris | Same source as evaluation set, separate split — non-overlapping | TBD | Same |
 | Fingerprint evaluation set | Fingerprint | FVC-style same-finger-pairs dataset (TBD which) | TBD subjects, TBD impressions per finger, TBD same-finger pairs, TBD different-finger pairs | TBD |
 | Fingerprint calibration set | Fingerprint | Same source, separate split | TBD | TBD |
@@ -220,7 +220,7 @@ All of the above lives at the top of this file once `#43` writes it, so a reader
 
 When `#43` ships:
 
-- The unified-verify response's `calibration_status` flips from `"placeholder"` to `"calibrated"` (env-flagged via `TANIK_FUSION_CALIBRATION_STATUS`, see BACKLOG entry).
+- The unified-verify response's `calibration_status` flips from `"placeholder"` to `"calibrated"` (env-flagged via `TANIK_FUSION_CALIBRATION_STATUS`).
 - This document is overwritten with measured numbers.
 - `docs/fusion.md` is updated to point at the calibration set composition and the resulting weights.
 - The README's status line changes from "measured FAR/FRR pending dataset acquisition" to a one-line summary of the headline numbers.

@@ -194,7 +194,7 @@ Fusion is a weighted sum, with weights renormalised over the modalities the requ
 
 ## 9. The honesty discipline (and why it's the credibility argument)
 
-This is the single most important convention in TANIK, encoded in `CLAUDE.md`:
+This is the single most important convention in TANIK:
 
 - **No invented FAR/FRR numbers.** If a number hasn't been measured on a real test set, it doesn't appear anywhere — not in the README, not in the API response, not in a doc. "TBD — awaiting evaluation run" is acceptable; "1 in 1,000,000" is not.
 - **No overclaiming on liveness.** Phase 4 will add a basic presentation-attack detector. It will be documented as a basic defence, not "military grade." Real iris-PAD requires NIR hardware features that this system does not have.
@@ -229,11 +229,11 @@ The full document arrives as `docs/threat-model.md` in Phase 4. Until then, do n
 | **0 — Iris spike notebook** | ✅ | `notebooks/00_iris_spike.ipynb` runs the full open-iris pipeline on sample data |
 | **1 — Iris backend + minimal client** | ✅ implementation + ✅ deploy; ⏳ DoD walkthrough | Deployed 2026-04-26 to <https://tanik.vercel.app> + <https://tanik.onrender.com>. `#33` real-face walkthrough in flight via local-first dev |
 | **2 — Fingerprint modality** | ✅ | SourceAFIS via JPype; `BiometricEngine` interface; client UI; backend CI green |
-| **3 — Fusion, thresholds, honest metrics** | ⏳ in progress | `#41` shipped (this session); `#42` + `#43` blocked on dataset acquisition (`#11`) |
+| **3 — Fusion, thresholds, honest metrics** | ⏳ in progress | `#41` shipped; `#42` + `#43` blocked on dataset acquisition (`#11`) |
 | **4 — Liveness + admin** | ⏳ | Out of scope until Phase 3 closes |
 | **5 — Polish + release** | ⏳ | Landing page, blog post, outreach to biometrics engineers |
 
-The phase-gate discipline — *"phases ship before the next one starts"* — is a direct response to the project's biggest historical failure mode: scope creep killing momentum before anything ships. New ideas go in `BACKLOG.md`, not silently into the active phase.
+The phase-gate discipline — *"phases ship before the next one starts"* — keeps scope creep from stalling the project before anything ships. New ideas are deferred, not slipped into the active phase.
 
 ## 12. How this would scale to real production
 
@@ -317,9 +317,6 @@ docs/
 ├── development.md                   how to run locally
 ├── datasets.md                      every dataset used (source + license)
 ├── glossary.md                      biometrics vocabulary reference
-├── polyu-iris-access.md             primary Phase 3 iris-dataset access guide ★ Phase 3
-├── nd-iris-0405-access.md           ND-IRIS-0405 access — institutional-wall documented; honest-ask in flight
-├── casia-iris-access.md             CASIA-Iris fallback access guide
 ├── fusion.md                        fusion methodology + placeholder calibration ★ Phase 3
 ├── performance.md                   preliminary FAR/FRR — auto-written by tests/evaluation/ (#43)
 ├── threat-model.md                  Phase 4 prep — working draft
@@ -327,15 +324,10 @@ docs/
 ├── pad.md                           Phase 4 prep — PAD plan skeleton
 ├── admin-api.md                     Phase 4 prep — operator API skeleton
 ├── admin-dashboard.md               Phase 4 prep — operator UI skeleton
-├── comparison.md                    TANIK vs commercial vendors + other open-source
-├── blog-post-draft.md               Phase 5 prep — tech-blog draft
-└── outreach/                        email drafts to dataset providers
+└── comparison.md                    TANIK vs commercial vendors + other open-source
 
-OWNER-ACTIONS.md                     things only the human owner can do
 ROADMAP.md                           phase definitions of done + current status
-BACKLOG.md                           ideas/follow-ups not in any current phase
 CHANGELOG.md                         version history (Keep-a-Changelog)
-CLAUDE.md                            instructions for the AI pair-programmer
 ```
 
 ## 14. Key references

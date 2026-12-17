@@ -9,7 +9,7 @@
 // template volume), verifies subject1_b.png (same eye -> match) and
 // subject2_a.png (other eye -> no match). Chromium gets a fake camera because
 // the iris pages mount the Camera tab first; without one, headless Chromium
-// fails the camera and the capture state blocks the upload path (BACKLOG.md).
+// fails the camera and the capture state blocks the upload path.
 import { createRequire } from 'node:module'
 import path from 'node:path'
 

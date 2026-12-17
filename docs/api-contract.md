@@ -23,7 +23,7 @@ Subjects are server-managed. The client never invents an identifier:
 - Enroll creates a new subject and returns its `subject_id`.
 - Verify is **1:1**: client must supply `subject_id`. There is no 1:N identification endpoint in v1.
 - A `display_name` is optional metadata, not an identifier. Two subjects with the same `display_name` are still two distinct subjects.
-- Re-enrolling under the same `display_name` creates a *new* subject. Template aggregation (multiple captures per subject) is deferred — see `BACKLOG.md`.
+- Re-enrolling under the same `display_name` creates a *new* subject. Template aggregation (multiple captures per subject) is deferred.
 
 ## Image constraints
 
@@ -269,4 +269,4 @@ These are out of scope; do not emulate or stub them in the client:
 - **Cross-modality enrolment under the same subject.** Each enrol creates its own subject row tagged with one modality; one human enrolling both iris and fingerprint produces two distinct `subject_id`s. Linking is deferred along with template aggregation.
 - **Liveness / PAD** — Phase 4. The `PAD_FAILURE` error code is reserved but not emitted.
 - **Subject deletion / template export.** Will be added when there is a concrete need; not before.
-- **Multiple templates per subject (template aggregation).** Captured in `BACKLOG.md`.
+- **Multiple templates per subject (template aggregation).** Deferred.

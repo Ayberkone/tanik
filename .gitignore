@@ -8,12 +8,6 @@ notebooks/data/
 *.db-journal
 .pytest_cache/
 apps/inference/tests/fixtures/_cache/
-.claude/session-state.md
-.claude/settings.local.json
-
-# autobuild runtime artifacts
-.autobuild.log
-.stop-build
 
 # sample images fetched by scripts/fetch-samples.sh
 samples/
@@ -23,9 +17,3 @@ tests/evaluation/results/
 
 # SourceAFIS runtime-dependency jars (fetched + SHA-1-checked, never committed)
 apps/inference/tanik_inference/vendor/deps/
-
-# private notes
-docs/private/
-
-# local working notes
-.claude/plans/

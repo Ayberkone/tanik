@@ -5,7 +5,7 @@ the document (honesty preamble, TBD sections for what has not been measured)
 is left as it is. Every number in the block comes from a ``summary.json``
 written by ``run_evaluation.py`` — none is typed by hand.
 
-Statistics wording follows CLAUDE.md's honesty rules: each result states the
+Statistics wording follows the project's honesty rules: each result states the
 dataset, subjects, images and genuine/impostor pair counts, gives a 95 %
 Clopper–Pearson interval (plus the "rule of 3" upper bound when zero errors
 were seen), and says in plain words that small-N results are preliminary.

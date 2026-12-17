@@ -63,13 +63,13 @@ The University of Notre Dame's Computer Vision Research Lab maintains <https://g
 
 - `open-iris` is a complete pipeline (segmentation + normalisation + encoding + matching). The CVRL repo is matchers; you'd need to bring your own segmentation.
 - `open-iris` is the only one with publicly available pre-trained models via PyPI install. CVRL's repo requires more setup.
-- Phase scope: CLAUDE.md forbids new ML dependencies beyond `open-iris` and SourceAFIS in the first three phases. Adding TripletIris/ArcIris would be Phase 3.5+ work.
+- Phase scope: no new ML dependencies beyond `open-iris` and SourceAFIS in the first three phases. Adding TripletIris/ArcIris would be Phase 3.5+ work.
 
-**Why integrating TripletIris and ArcIris is captured in BACKLOG:**
+**Why a TripletIris / ArcIris comparison is still worth doing later:**
 
-The most credible Phase 5 / Phase 6 comparative study TANIK could run is a side-by-side: `open-iris` vs TripletIris vs ArcIris on the same held-out test set (ND-IRIS-0405). Three matchers behind one `BiometricEngine` interface, with measured FAR/FRR per matcher and a discussion of where they agree and disagree. That kind of NIST-style, honestly-reported comparison is what biometrics-industry engineers actually find compelling — and the CVRL algorithms are the right comparison targets because they are the only open-source algorithms NIST has independently leaderboarded.
+The most credible Phase 5 / Phase 6 comparative study TANIK could run is a side-by-side: `open-iris` vs TripletIris vs ArcIris on the same held-out research-grade test set. Three matchers behind one `BiometricEngine` interface, with measured FAR/FRR per matcher and a discussion of where they agree and disagree. That kind of NIST-style, honestly-reported comparison is what biometrics-industry engineers actually find compelling — and the CVRL algorithms are the right comparison targets because they are the only open-source algorithms NIST has independently leaderboarded.
 
-This is captured in `BACKLOG.md` ("Notre Dame CVRL open-source iris algorithms — comparison + dual-engine angle") with the explicit note that it is post-Phase-3 work; the dataset (ND-IRIS-0405) is the prerequisite.
+It is post-Phase-3 work, and a research-grade iris test set is the prerequisite.
 
 ### Other open-source iris efforts
 
@@ -141,7 +141,7 @@ That sentence appears in this exact form on the README and in any outreach docum
 
 ## 8. The post-Phase-3 comparative study
 
-When Phase 3 closes (FAR/FRR ship) and the ND-IRIS-0405 dataset is in hand, the most valuable single piece of work TANIK could publish is the **TANIK vs TripletIris vs ArcIris** comparative study described in BACKLOG. Three matchers, one held-out test set, transparent methodology, every number reproducible.
+When Phase 3 closes (FAR/FRR ship) and a research-grade iris test set is in hand, the most valuable single piece of work TANIK could publish is the **TANIK vs TripletIris vs ArcIris** comparative study described in §3. Three matchers, one held-out test set, transparent methodology, every number reproducible.
 
 That is the artefact that turns the project from "well-engineered demo" into "useful biometric-industry contribution." This document exists in part to put that study on the road map even though it is past the current scope.
 
@@ -154,4 +154,3 @@ That is the artefact that turns the project from "well-engineered demo" into "us
 - SourceAFIS — <https://sourceafis.machinezoo.com/>
 - NIST IREX X — <https://pages.nist.gov/IREX10/>
 - NIST MINEX III — <https://github.com/usnistgov/minex/tree/master/minexiii>
-- BACKLOG entries: "Notre Dame CVRL open-source iris algorithms — comparison + dual-engine angle"; "Fingerprint dataset gap for Phase 3 — same-finger pairs"

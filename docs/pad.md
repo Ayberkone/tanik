@@ -33,7 +33,7 @@ The Phase 4 PAD module will be a **basic image-domain detector**. Concretely:
 - It will not stop **realistic patterned contact lenses** that mimic iris texture. State-of-the-art iris-PAD against this attack uses domain-specific deep learning trained on dedicated datasets (NDIris3D, LivDet-Iris, CASIA-Iris-Fake) plus, ideally, NIR sensors.
 - It will not stop **gummy or silicone fingerprint** spoofs in software alone. State-of-the-art fingerprint-PAD for high-quality spoofs is hardware-based: capacitive sensing, sweat-pore detection, ultrasonic fingerprint scanning. Software-only fingerprint-PAD against good spoofs has APCER in the high single digits at best.
 
-This is a **basic defence**, not "military grade." The honesty discipline (CLAUDE.md, README, `docs/threat-model.md`) requires saying so explicitly.
+This is a **basic defence**, not "military grade." The honesty discipline (README, `docs/threat-model.md`) requires saying so explicitly.
 
 ## 3. Candidate datasets (open / academically licensable)
 
@@ -41,7 +41,7 @@ For training and/or evaluation. Selection happens in Phase 4 once licensing is v
 
 | Dataset | Modality | Bona-fide / attack types | License | Notes |
 |---|---|---|---|---|
-| **NDIris3D** | Iris | Live + 3D-printed iris attacks | ND CVRL — same license route as ND-IRIS-0405 | Strong candidate; same institutional license process as `docs/nd-iris-0405-access.md` |
+| **NDIris3D** | Iris | Live + 3D-printed iris attacks | ND CVRL — same license route as ND-IRIS-0405 | Strong candidate; same institutional license process as ND-IRIS-0405 (see `docs/datasets.md`) |
 | **CASIA-Iris-Fake** | Iris | Live + printed-photo + contact-lens attacks | CASIA — request-based | Older but well-cited |
 | **LivDet-Iris** (annual competition series) | Iris | Mixed attack types per year (LivDet-Iris-2017 / 2020 / 2023) | Per-edition | Useful as a *test* set even if we train on something else |
 | **LivDet-Fingerprint** (annual competition series) | Fingerprint | Gummy / silicone / latex spoofs across multiple sensors | Per-edition | If Phase 4 includes fingerprint-PAD; software-only constraints noted above |

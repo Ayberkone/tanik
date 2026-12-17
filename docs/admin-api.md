@@ -220,7 +220,7 @@ Stored in a separate `audit_events` table (append-only, no UPDATE / DELETE permi
 ## Honest gaps to revisit during Phase 4 implementation
 
 1. **No template export.** GDPR Art. 20 may apply for some processing bases. Adding `GET /api/v1/admin/subjects/{id}/template` would meet portability — but exporting raw template bytes makes off-system use easier, which weakens the template-theft mitigation. The right answer probably depends on the deploying organisation's lawful basis. Revisit.
-2. **No bulk operations.** Delete-many would be useful for retention policy enforcement. Until there's a documented retention policy (BACKLOG / `docs/privacy.md` §5), this is premature.
+2. **No bulk operations.** Delete-many would be useful for retention policy enforcement. Until there's a documented retention policy (`docs/privacy.md` §5), this is premature.
 3. **No webhooks for verification events.** A real deployment may want to push verify outcomes to a downstream identity store. Out of scope for v1 admin; could land in Phase 5 if asked for.
 4. **No API for changing per-subject metadata.** Today the only mutation is deletion. If a `display_name` correction is needed, the workflow is delete + re-enrol. This is intentional — it keeps the audit trail simple — but worth revisiting if it produces operational pain.
 

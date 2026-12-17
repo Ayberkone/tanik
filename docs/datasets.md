@@ -25,8 +25,8 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 
 ### PolyU Cross-Spectral Iris Database (Hong Kong PolyU — primary)
 
-- **Composition:** 12,540 iris images from 209 subjects, **NIR + visible captured simultaneously** (paired cross-spectral). Hosted by Prof. Ajay Kumar at the PolyU Biometric Research Centre.
-- **Status:** Application submitted via the public web form 2026-04-26; reply pending. Access guide: `docs/polyu-iris-access.md`. Outreach text: `docs/outreach/polyu-iris-request.md`.
+- **Composition:** 12,540 iris images from 209 subjects, **NIR + visible captured simultaneously** (paired cross-spectral). Hosted by the PolyU Biometric Research Centre.
+- **Status:** Requested via the public web form 2026-04-26; no reply yet.
 - **Purpose:** Phase 3 FAR/FRR evaluation (`#11` → `#43`). Solo-author-friendly (web-form application, no institutional gate); paired NIR+visible opens a follow-up cross-spectral evaluation path.
 - **Delivery:** Direct link from PolyU after approval.
 - **Storage:** outside the repo (suggested `~/datasets/polyu-cross-spectral/`); never committed.
@@ -40,7 +40,7 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 ### ND-IRIS-0405 (University of Notre Dame — superseded as primary)
 
 - **Composition:** 64,980 NIR iris images from 356 subjects (712 unique irises), captured at the University of Notre Dame between January 2004 and May 2005.
-- **Status:** Re-reading the licence on 2026-04-26 surfaced a hard institutional-signature wall (no individuals, no Gmail) — not navigable for unaffiliated solo authors. Honest-ask email sent in parallel to `[email removed]` (`docs/outreach/nd-iris-independent-author.md`); **REFUSED 2026-07-17** — ND-CVRL replied declining access (compliance office + Office of General Counsel; no path for unaffiliated authors). Door closed unless an institutional sponsor materialises. License agreement (for reference): <https://cvrl.nd.edu/media/django-summernote/2018-09-19/397132ea-96bd-4f41-b796-7ffd63021e41.pdf>. Step-by-step author-side guide at `docs/nd-iris-0405-access.md`. Earlier outreach in `docs/outreach/nd-iris-request.md`.
+- **Status:** Re-reading the licence on 2026-04-26 surfaced a hard institutional-signature wall (no individuals, no Gmail) — not navigable for unaffiliated solo authors. Access was requested and **declined on 2026-07-17**: ND-CVRL does not license the data to unaffiliated individuals. Closed unless an institutional sponsor appears. License agreement (for reference): <https://cvrl.nd.edu/media/django-summernote/2018-09-19/397132ea-96bd-4f41-b796-7ffd63021e41.pdf>.
 - **Purpose if access opens:** larger scale than PolyU; would be added as a parallel evaluation set, not a replacement.
 - **Delivery:** Globus transfer after ND-CVRL approval.
 - **Storage:** outside the repo (suggested `~/datasets/nd-iris-0405/`); never committed.
@@ -48,7 +48,7 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 
 ### CASIA-Iris (Institute of Automation, Chinese Academy of Sciences) — fallback
 
-- **Status:** Not yet requested. Site (`biometrics.idealtest.org`) intermittently unreachable from multiple networks during 2026-04-26 testing. Outreach draft ready (`docs/outreach/casia-iris-request.md`); send if/when site becomes reachable and PolyU has not delivered.
+- **Status:** Not yet requested. The registration site (`biometrics.idealtest.org`) was intermittently unreachable when checked in 2026.
 - **Access:** Formal request via CASIA's biometrics group.
 - **Harness plug-in (ready, untested on real files):** `--dataset casia`. Expected names:
   - CASIA-IrisV4: `S<subset><subject><L|R><capture>.jpg`, e.g. `CASIA-Iris-Interval/001/L/S1001L01.jpg` (subset 1 = Interval, 2 = Lamp, 5 = Thousand). The subset digit is part of the identity, so subject 001 of Lamp never merges with subject 001 of Interval; point `--path` at one subset folder to evaluate it alone.
@@ -74,7 +74,7 @@ Every biometric dataset referenced anywhere in this repo, with its source, licen
 - **Primary source:** https://github.com/usnistgov/minex/tree/master/minexiii/validation/validation_imagery_raw
 - **License / terms:** NIST works are not subject to copyright (17 USC §105) and are in the U.S. public domain. Royalty-free worldwide redistribution and modification, with attribution to NIST. License text: https://github.com/usnistgov/minex/blob/master/LICENSE.md
 - **Role here:** Phase 2 binding + discrimination tests for the SourceAFIS / JPype engine. The `tests/conftest.py` `fingerprint_bytes` fixture downloads these into a gitignored cache (`tests/fixtures/_cache/`) on first run, mirroring the iris-fixture pattern. They are **not redistributed via this repository**.
-- **Out of scope here:** MINEX validation has no within-finger pairs, so Phase 3 evaluation cannot use it for genuine-vs-impostor scoring. That dataset (FVC-style or similar with multiple impressions per finger) is captured in `BACKLOG.md` as the dataset gap to close before Phase 3.
+- **Out of scope here:** MINEX validation has no within-finger pairs, so Phase 3 evaluation cannot use it for genuine-vs-impostor scoring. A dataset with multiple impressions per finger (FVC-style) is needed for that; see FVC2002 below.
 
 ### FVC2002 DB1_B–DB4_B (Phase 3 evaluation — fingerprint)
 
@@ -102,7 +102,7 @@ The Phase 4 PAD module needs labelled bona-fide-vs-attack pairs. Candidate sourc
 ### NDIris3D (University of Notre Dame)
 
 - **Composition:** Live + 3D-printed iris attacks.
-- **Access:** ND CVRL, same license route as ND-IRIS-0405. Follow the `docs/nd-iris-0405-access.md` procedure with the dataset name swapped.
+- **Access:** ND CVRL, same license route as ND-IRIS-0405. Same institutional-signature requirement, so currently out of reach (see ND-IRIS-0405 above).
 - **Role:** Strong candidate for the v1 iris-PAD training/evaluation set.
 
 ### CASIA-Iris-Fake (Institute of Automation, Chinese Academy of Sciences)

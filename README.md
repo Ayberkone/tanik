@@ -136,35 +136,30 @@ tanik/
 │   ├── sequence-flow.md     # State machine + Mermaid diagrams
 │   ├── development.md       # Local dev, tests, foot-guns
 │   ├── datasets.md          # Every dataset used, with source + license
-│   ├── nd-iris-0405-access.md  # Step-by-step license execution for the Phase 3 iris dataset
 │   ├── fusion.md            # Phase 3 fusion methodology + placeholder calibration caveat
-│   ├── outreach/            # Email drafts to dataset providers
 │   ├── threat-model.md      # Working draft (Phase 4 prep)
 │   ├── privacy.md           # Working draft (Phase 4 prep) — KVKK + GDPR posture
 │   ├── pad.md               # Skeleton (Phase 4) — presentation-attack-detection plan
 │   ├── admin-api.md         # Skeleton (Phase 4) — operator API surface
 │   ├── admin-dashboard.md   # Skeleton (Phase 4) — operator UI surface
-│   ├── blog-post-draft.md   # Phase 5 prep — tech-blog draft (publishable when ready)
 │   ├── glossary.md          # Biometrics vocabulary reference card
 │   ├── comparison.md        # TANIK vs commercial vendors + other open-source
 │   └── performance.md       # Preliminary FAR/FRR on small public sets (written by tests/evaluation, #43)
 ├── notebooks/
 │   ├── 00_iris_spike.ipynb  # Phase 0 walkthrough of the open-iris pipeline
 │   └── README.md
-├── tests/                   # repo-wide test harness — backend tests live in apps/inference/tests/
-├── .claude/                 # agents, skills, hooks, commands for Claude Code
-├── autobuild.sh            # unattended headless-Claude build loop (see docs/development.md)
+├── tests/evaluation/        # FAR/FRR harness — backend unit tests live in apps/inference/tests/
+├── scripts/                 # sample download, demo launcher
 ├── docker-compose.yml
+├── Makefile
 ├── ROADMAP.md
-├── BACKLOG.md
 ├── CHANGELOG.md
-├── OWNER-ACTIONS.md         # Things only the human owner can do
 └── README.md
 ```
 
 ## Roadmap
 
-See `ROADMAP.md` for phased milestones and the definition of "done" for each phase. Items deliberately deferred (mobile-phone-as-reader, custom iris segmentation training, ND CVRL algorithm comparison, etc.) live in `BACKLOG.md`.
+See `ROADMAP.md` for phased milestones, the definition of "done" for each phase, and what is deliberately deferred to v2.
 
 ## Contributing
 
